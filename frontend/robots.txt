@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /privacy.html
+Allow: /terms.html
+
+# Update this URL when you attach a custom domain.
+Sitemap: https://event-storager.vercel.app/sitemap.xml

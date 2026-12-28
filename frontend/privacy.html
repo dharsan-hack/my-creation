@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy | Happy Moments &amp; Events</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="description" content="Privacy Policy for Happy Moments &amp; Events — shared user and admin responsibilities, data rights, and security practices.">
+    <meta name="theme-color" content="#070a14">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="font-sans text-gray-100 antialiased min-h-screen flex flex-col">
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <header class="sticky top-0 z-40 glass-panel border-x-0 border-t-0">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2 shrink-0">
+                <div class="w-9 h-9 rounded-xl btn-gradient flex items-center justify-center text-white">
+                    <i class="fa-solid fa-sparkles"></i>
+                </div>
+                <span class="font-heading font-bold text-lg text-white">Happy<span class="gradient-text">Moments</span></span>
+            </a>
+            <a href="index.html" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white/5 border border-white/15 hover:bg-white/10 transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Back to App
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 sm:py-12 space-y-6">
+        <div class="space-y-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+                <i class="fa-solid fa-shield-halved"></i> Privacy &amp; Data Protection
+            </span>
+            <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-white">Privacy Policy</h1>
+            <p class="text-xs text-gray-400">Last updated: December 28, 2026</p>
+        </div>
+
+        <article class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6 text-sm text-gray-300 leading-relaxed">
+            <section class="space-y-2">
+                <h2 class="font-heading text-lg font-bold text-white">1. What Information We Collect</h2>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>Account details:</strong> Name, email address, verification status, and a salted <code>bcrypt</code> password hash (we never store plain-text passwords).</li>
+                    <li><strong>Event memories:</strong> Titles, dates, categories, locations, moods, tags, descriptions, and media metadata/URLs (stored via Cloudinary, Cloudflare R2, or local dev storage).</li>
+                    <li><strong>Security &amp; uptime logs:</strong> Timestamped error/status logs without passwords, tokens, or cookies to keep the service reliable.</li>
+                </ul>
+            </section>
+
+            <section class="space-y-2">
+                <h2 class="font-heading text-lg font-bold text-white">2. What Is Public vs. Private</h2>
+                <p>Without signing in, visitors can <strong>only</strong> see anonymous aggregate counters (total users joined, total memories stored, and total media files). Names, emails, event titles, notes, and media files are <strong>never</strong> shown publicly.</p>
+                <p>Regular users are strictly isolated from one another — each user can only view, edit, or delete their own memories.</p>
+            </section>
+
+            <section class="space-y-2">
+                <h2 class="font-heading text-lg font-bold text-white">3. Administrator Access Disclosure</h2>
+                <p class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-amber-100">
+                    <i class="fa-solid fa-crown mr-1.5"></i>
+                    Authorized site administrators (<code>role: admin</code>) have full platform moderation privileges: viewing system health, managing user accounts (promoting/demoting, suspending/reactivating, deleting), and moderating (viewing, editing, or deleting) stored events for safety, troubleshooting, or policy compliance.
+                </p>
+            </section>
+
+            <section class="space-y-2">
+                <h2 class="font-heading text-lg font-bold text-white">4. Shared Responsibilities (Both Sides)</h2>
+                <div class="grid sm:grid-cols-2 gap-4 pt-1">
+                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+                        <h3 class="font-heading font-bold text-white text-sm"><i class="fa-solid fa-server text-indigo-300 mr-1.5"></i>Our Responsibilities</h3>
+                        <ul class="list-disc pl-4 space-y-1 text-xs text-gray-300">
+                            <li>Hash all passwords with <code>bcrypt</code> and protect sessions with HttpOnly JWT cookies.</li>
+                            <li>Enforce strict ownership checks between regular user accounts.</li>
+                            <li>Validate all inputs with strict schemas (Zod &amp; Mongoose) and never sell your personal data.</li>
+                            <li>Provide self-service data export and permanent account deletion anytime.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+                        <h3 class="font-heading font-bold text-white text-sm"><i class="fa-solid fa-user-shield text-pink-300 mr-1.5"></i>Your Responsibilities</h3>
+                        <ul class="list-disc pl-4 space-y-1 text-xs text-gray-300">
+                            <li>Keep your login password strong, private, and unique to this application.</li>
+                            <li>Use a valid email address so you can verify your account and reset your password.</li>
+                            <li>Do not upload illegal, harmful, or copyrighted content you lack permission to store.</li>
+                            <li>Keep personal backups of irreplaceable original photos and videos.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="space-y-2">
+                <h2 class="font-heading text-lg font-bold text-white">5. Your Privacy Rights &amp; Controls</h2>
+                <p>Inside your account menu (<strong>Account &amp; Privacy</strong>), you can at any time:</p>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>Verify your email</strong> to confirm account ownership.</li>
+                    <li><strong>Export your data</strong> as a portable JSON file (your profile + all your memories &amp; media links).</li>
+                    <li><strong>Delete your account</strong> permanently (requires password confirmation; deletes your profile, events, and tracked media).</li>
+                </ul>
+            </section>
+
+            <section class="space-y-2">
+                <h2 class="font-heading text-lg font-bold text-white">6. Cookies, Third-Party Hosting &amp; Changes</h2>
+                <p>We use a single essential HttpOnly session cookie (<code>event_vault_token</code>) strictly to keep you signed in. No advertising or tracking cookies are used. Hosting and storage run on third-party free-tier providers (Vercel/Render, MongoDB Atlas, Cloudinary, Cloudflare R2).</p>
+            </section>
+
+            <section class="space-y-2">
+                <h2 class="font-heading text-lg font-bold text-white">7. Coming Soon &amp; Future Improvements</h2>
+                <p>As the application grows, we plan to introduce additional security and convenience features such as two-factor authentication (2FA), soft-delete trash recovery, automated encrypted media backups, and optional family-shared albums. Any future policy updates will revise the date at the top of this page.</p>
+            </section>
+        </article>
+    </main>
+
+    <footer class="border-t border-white/10 py-5 text-center text-xs text-gray-500">
+        <div class="max-w-4xl mx-auto px-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <span>&copy; 2026 Happy Moments &amp; Events</span>
+            <a href="privacy.html" class="text-indigo-300 hover:underline">Privacy Policy</a>
+            <a href="terms.html" class="hover:text-white hover:underline">Terms of Service</a>
+        </div>
+    </footer>
+</body>
+</html>

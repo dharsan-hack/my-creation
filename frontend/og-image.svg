@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="55%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="15%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#070a14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="85%" cy="85%" r="55%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#070a14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow3" cx="55%" cy="35%" r="45%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#070a14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#070a14"/>
+  <rect width="1200" height="630" fill="url(#glow1)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
+  <rect width="1200" height="630" fill="url(#glow3)"/>
+
+  <!-- Subtle glass card frame -->
+  <rect x="70" y="65" width="1060" height="500" rx="36" fill="rgba(18,24,46,0.68)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+
+  <!-- Brand icon -->
+  <rect x="556" y="138" width="88" height="88" rx="24" fill="url(#iconGrad)"/>
+  <path d="M600 156l5.8 18.2L624 182l-18.2 5.8L600 206l-5.8-18.2L576 182l18.2-5.8L600 156z" fill="#ffffff"/>
+  <circle cx="621" cy="163" r="4" fill="#ffffff" opacity="0.9"/>
+
+  <!-- Badge -->
+  <rect x="425" y="256" width="350" height="36" rx="18" fill="rgba(99,102,241,0.18)" stroke="rgba(129,140,248,0.4)" stroke-width="1.5"/>
+  <text x="600" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#c7d2fe" letter-spacing="1.2">PRIVATE &amp; CROSS-DEVICE VAULT</text>
+
+  <!-- Title -->
+  <text x="600" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="800" fill="#ffffff">Happy <tspan fill="url(#brandGrad)">Moments</tspan> &amp; Events</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="422" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="400" fill="#9ca3af">Organize festivals, birthdays, milestones, photos &amp; videos securely.</text>
+
+  <!-- Bottom pills -->
+  <g transform="translate(278, 466)">
+    <rect x="0" y="0" width="196" height="44" rx="22" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+    <text x="98" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" fill="#e5e7eb">HttpOnly JWT Auth</text>
+
+    <rect x="220" y="0" width="204" height="44" rx="22" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+    <text x="322" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" fill="#e5e7eb">Direct Cloud Uploads</text>
+
+    <rect x="448" y="0" width="196" height="44" rx="22" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+    <text x="546" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" fill="#e5e7eb">Chronological Grid</text>
+  </g>
+</svg>

@@ -1,428 +1,1065 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Store photos, videos, highlights, and documents for every event, conference, and meetup in a unified high-speed vault.">
-    <meta name="keywords" content="event storager, event memories, digital vault, media storage">
+    <meta name="description" content="Happy Moments &amp; Events — a private, cross-device memory vault to organize festivals, birthdays, milestones, photos, and videos securely.">
+    <meta name="keywords" content="happy moments, event storager, event memories, digital vault, media storage, festivals, photo timeline">
     <meta name="robots" content="index, follow">
     <meta name="google-site-verification" content="I997EXI66fj72WpFMAy0otXtxAALCsDsasStbYuQRbc">
-    <title>Event Storager | Digital Event & Media Vault</title>
+    <title>Happy Moments &amp; Events | Private Memory Vault</title>
+
+    <!-- Favicon & Social Sharing (Open Graph / Twitter Card) -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Happy Moments &amp; Events">
+    <meta property="og:title" content="Happy Moments &amp; Events | Private Memory Vault">
+    <meta property="og:description" content="Save festivals, birthdays, milestones, photos, and videos in one private, cross-device timeline vault.">
+    <meta property="og:url" content="https://event-storager.vercel.app/">
+    <meta property="og:image" content="https://event-storager.vercel.app/og-image.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Happy Moments &amp; Events | Private Memory Vault">
+    <meta name="twitter:description" content="Save festivals, birthdays, milestones, photos, and videos in one private, cross-device timeline vault.">
+    <meta name="twitter:image" content="https://event-storager.vercel.app/og-image.svg">
+    <meta name="theme-color" content="#070a14">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Stylesheet -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Tailwind CSS (Zero-build Play CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Outfit', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Custom Glassmorphism & Tokens -->
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <!-- Background Animated Elements -->
+<body class="font-sans text-gray-100 antialiased min-h-screen flex flex-col">
+    <!-- Ambient Background Glows -->
     <div class="bg-glow bg-glow-1"></div>
     <div class="bg-glow bg-glow-2"></div>
     <div class="bg-glow bg-glow-3"></div>
 
-    <!-- Header Navigation -->
-    <header class="header">
-        <div class="container header-container">
-            <a href="#" class="brand-logo">
-                <div class="logo-icon"><i class="fa-solid fa-box-archive"></i></div>
-                <span class="logo-text">Event<span class="gradient-text">Storager</span></span>
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 glass-panel border-x-0 border-t-0">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+            <a id="brand-home-link" href="#" class="flex items-center gap-2 shrink-0 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl btn-gradient flex items-center justify-center text-white text-base sm:text-lg shrink-0">
+                    <i class="fa-solid fa-sparkles"></i>
+                </div>
+                <div class="leading-tight min-w-0">
+                    <span class="font-heading font-bold text-base sm:text-xl tracking-tight text-white whitespace-nowrap">Happy<span class="gradient-text">Moments</span></span>
+                    <span class="hidden sm:block text-[10px] uppercase tracking-widest text-indigo-300/80 font-semibold">Private Event Vault</span>
+                </div>
             </a>
 
-            <div class="search-bar-container">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="search-input" placeholder="Search events by title, tag, location..." aria-label="Search events">
-                <button id="clear-search-btn" class="clear-btn hidden" title="Clear search"><i class="fa-solid fa-xmark"></i></button>
+            <!-- Authenticated Search (Desktop) -->
+            <div id="header-search-wrap" class="hidden md:flex flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input id="search-input" type="text" placeholder="Search Diwali, Graduation, tags, place..." class="vault-input !rounded-full !pl-10 !pr-9 !py-2 text-sm" aria-label="Search memories">
+                <button id="clear-search-btn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white" title="Clear search" aria-label="Clear search">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
 
-            <div class="header-actions">
-                <!-- Guest View (Default when not logged in) -->
-                <div id="auth-guest-controls" class="auth-group">
-                    <button id="open-login-btn" class="btn btn-ghost">
-                        <i class="fa-solid fa-right-to-bracket"></i> Login
+            <!-- Right Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div id="auth-guest-controls" class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="open-login-btn" type="button" class="px-3 sm:px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-200 border border-white/15 hover:bg-white/10 transition whitespace-nowrap min-h-[38px]">
+                        Login
                     </button>
-                    <button id="open-register-btn" class="btn btn-secondary">
-                        <i class="fa-solid fa-user-plus"></i> Sign Up
-                    </button>
-                    <button id="open-upload-modal-btn" class="btn btn-primary">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Store Event
+                    <button id="open-register-btn" type="button" class="px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white btn-gradient whitespace-nowrap min-h-[38px]">
+                        Sign Up
                     </button>
                 </div>
 
-                <!-- User View (Shown when logged in) -->
-                <div id="auth-user-controls" class="auth-group hidden">
-                    <div class="user-badge" id="user-badge">
-                        <div class="user-avatar" id="user-avatar-initials">U</div>
-                        <span class="user-name" id="header-user-name">User</span>
-                    </div>
-                    <button id="auth-upload-btn" class="btn btn-primary">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Store Event
+                <div id="auth-user-controls" class="hidden flex items-center gap-1.5 sm:gap-2">
+                    <button id="toggle-admin-btn" type="button" aria-label="Toggle Admin Panel" title="Admin Panel" class="hidden min-w-[38px] min-h-[38px] px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-amber-200 bg-amber-500/15 border border-amber-400/35 hover:bg-amber-500/25 transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-crown"></i>
+                        <span id="toggle-admin-label" class="hidden sm:inline">Admin</span>
                     </button>
-                    <button id="logout-btn" class="btn btn-icon-only" title="Logout">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <button id="new-event-btn" type="button" aria-label="Add Memory" title="Add Memory" class="min-w-[38px] min-h-[38px] px-2.5 sm:px-4 py-2 rounded-full text-sm font-semibold text-white btn-gradient inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="hidden sm:inline">Add Memory</span>
+                    </button>
+                    <button id="open-account-btn" type="button" title="Account &amp; Privacy" aria-label="Account and Privacy" class="flex items-center gap-2 p-1 sm:pr-2.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition shrink-0">
+                        <div id="user-avatar-initials" class="w-7 h-7 rounded-full btn-gradient flex items-center justify-center text-xs font-bold text-white">U</div>
+                        <span id="header-user-name" class="hidden sm:inline text-sm font-semibold text-gray-100 max-w-[110px] truncate">User</span>
+                        <span id="header-role-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30 text-[10px] font-bold uppercase tracking-wider items-center">Admin</span>
+                    </button>
+                    <button id="logout-btn" type="button" title="Log out" aria-label="Log out" class="w-9 h-9 min-w-[38px] min-h-[38px] rounded-full bg-white/5 border border-white/10 text-gray-300 hover:bg-red-500/20 hover:text-red-300 hover:border-red-400/40 transition flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="main-content container">
-        <!-- Hero Section & Stats -->
-        <section class="hero-section">
-            <div class="hero-text">
-                <span class="hero-badge"><i class="fa-solid fa-sparkles"></i> Ultimate Media & Memory Vault</span>
-                <h1 class="hero-title">Organize & Preserve Your <span class="gradient-text">Unforgettable Events</span></h1>
-                <p class="hero-subtitle">Store photos, videos, highlights, and documents for every conference, celebration, or meetup in a unified high-speed vault.</p>
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- 0. DEFAULT PUBLIC HOME PAGE (Shown without sign-in) -->
+        <section id="home-view" class="py-4 sm:py-10 space-y-16 sm:space-y-20 overflow-x-clip">
+            <!-- Hero Section with Animated Graphics & Floating Preview Collage -->
+            <div class="relative grid lg:grid-cols-12 gap-10 lg:gap-8 items-center pt-2 sm:pt-4">
+                <!-- Ambient Twinkling Sparkles -->
+                <span class="sparkle-dot w-2 h-2 top-2 left-[8%]" style="animation-delay:0.2s;"></span>
+                <span class="sparkle-dot w-1.5 h-1.5 top-16 left-[42%]" style="animation-delay:1.1s;"></span>
+                <span class="sparkle-dot w-2.5 h-2.5 bottom-6 left-[18%]" style="animation-delay:1.9s;"></span>
+                <span class="sparkle-dot w-2 h-2 top-8 right-[12%]" style="animation-delay:0.7s;"></span>
+
+                <!-- Hero Text -->
+                <div class="lg:col-span-6 text-center lg:text-left relative z-10">
+                    <span class="pulse-ring inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 text-xs font-semibold mb-6">
+                        <i class="fa-solid fa-wand-magic-sparkles text-pink-300"></i> Your Digital Time Capsule
+                    </span>
+                    <h1 class="font-heading text-4xl sm:text-5xl xl:text-[3.6rem] font-extrabold tracking-tight leading-[1.08] text-white mb-5">
+                        Turn Fleeting Days Into <span class="gradient-text-animated">Timeless Stories</span>
+                    </h1>
+                    <p class="text-gray-300/90 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Relive every festival night, birthday laugh, proud milestone, and weekend trip in one calm, private home — beautifully organized across every phone and laptop.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 max-w-md mx-auto lg:mx-0">
+                        <button id="home-get-started-btn" type="button" class="w-full sm:w-auto px-7 py-3.5 rounded-full text-sm sm:text-base font-semibold text-white btn-gradient inline-flex items-center justify-center gap-2 min-h-[48px]">
+                            <i class="fa-solid fa-sparkles"></i> Start Your Vault Free
+                        </button>
+                        <button id="home-login-btn" type="button" class="w-full sm:w-auto px-7 py-3.5 rounded-full text-sm sm:text-base font-semibold text-gray-100 bg-white/5 border border-white/15 hover:bg-white/10 transition inline-flex items-center justify-center gap-2 min-h-[48px]">
+                            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Floating Illustrated Memory Collage (Pure SVG Artwork — No fake stats) -->
+                <div class="lg:col-span-6 relative">
+                    <div class="relative mx-auto max-w-md sm:max-w-lg grid grid-cols-2 gap-3.5 sm:gap-4 p-2">
+                        <!-- Card 1: Diwali Festival -->
+                        <div class="float-card glass-card rounded-2xl overflow-hidden shadow-2xl border-amber-400/20" style="--tilt:-2deg;">
+                            <div class="aspect-[4/3] w-full relative overflow-hidden">
+                                <svg viewBox="0 0 320 240" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="diwaliBg" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#1e1b4b"/>
+                                            <stop offset="55%" stop-color="#581c87"/>
+                                            <stop offset="100%" stop-color="#9a3412"/>
+                                        </linearGradient>
+                                        <radialGradient id="lampGlow" cx="50%" cy="62%" r="42%">
+                                            <stop offset="0%" stop-color="#fde047" stop-opacity="0.7"/>
+                                            <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <rect width="320" height="240" fill="url(#diwaliBg)"/>
+                                    <rect width="320" height="240" fill="url(#lampGlow)"/>
+                                    <circle cx="64" cy="48" r="2.5" fill="#fef08a" opacity="0.9"/>
+                                    <circle cx="256" cy="42" r="3" fill="#fde68a" opacity="0.8"/>
+                                    <circle cx="212" cy="78" r="2" fill="#fed7aa" opacity="0.85"/>
+                                    <circle cx="110" cy="72" r="1.8" fill="#fef9c3" opacity="0.7"/>
+                                    <!-- Lanterns -->
+                                    <path d="M52 0v54M268 0v48" stroke="#fcd34d" stroke-width="1.5" opacity="0.6"/>
+                                    <rect x="40" y="54" width="24" height="32" rx="8" fill="#f59e0b"/>
+                                    <rect x="256" y="48" width="24" height="32" rx="8" fill="#ec4899"/>
+                                    <!-- Diya Flame -->
+                                    <path d="M160 88 C178 118 178 142 160 150 C142 142 142 118 160 88 Z" fill="#fef08a"/>
+                                    <path d="M160 106 C170 124 170 138 160 144 C150 138 150 124 160 106 Z" fill="#f97316"/>
+                                    <!-- Diya Bowl -->
+                                    <path d="M98 152 Q160 202 222 152 Q160 168 98 152 Z" fill="#ea580c"/>
+                                    <path d="M98 152 Q160 168 222 152 Q160 142 98 152 Z" fill="#fb923c"/>
+                                </svg>
+                            </div>
+                            <div class="p-3 bg-[#0f1426]/85">
+                                <div class="text-xs font-heading font-bold text-white truncate">Diwali Festival Lights</div>
+                                <div class="text-[10px] text-amber-300 mt-0.5"><i class="fa-solid fa-fire-flame-curved mr-1"></i>Festival &bull; Joyful</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Mountain Escape -->
+                        <div class="float-card-alt float-delay-1 glass-card rounded-2xl overflow-hidden shadow-2xl mt-5 sm:mt-8 border-indigo-400/20" style="--tilt:2deg;">
+                            <div class="aspect-[4/3] w-full relative overflow-hidden">
+                                <svg viewBox="0 0 320 240" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#312e81"/>
+                                            <stop offset="50%" stop-color="#7c3aed"/>
+                                            <stop offset="100%" stop-color="#f472b6"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="320" height="240" fill="url(#skyGrad)"/>
+                                    <circle cx="222" cy="86" r="30" fill="#fde68a" opacity="0.92"/>
+                                    <circle cx="222" cy="86" r="46" fill="#fef3c7" opacity="0.18"/>
+                                    <path d="M0 190 L86 92 L166 176 L236 112 L320 196 L320 240 L0 240 Z" fill="#312e81" opacity="0.85"/>
+                                    <path d="M0 205 L112 126 L210 212 L276 154 L320 196 L320 240 L0 240 Z" fill="#1e1b4b"/>
+                                    <path d="M0 214 L68 176 L154 222 L248 184 L320 218 L320 240 L0 240 Z" fill="#0f172a"/>
+                                </svg>
+                            </div>
+                            <div class="p-3 bg-[#0f1426]/85">
+                                <div class="text-xs font-heading font-bold text-white truncate">Sunset Ridge Escape</div>
+                                <div class="text-[10px] text-indigo-300 mt-0.5"><i class="fa-solid fa-plane mr-1"></i>Travel &bull; Peaceful</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Birthday Celebration -->
+                        <div class="float-card-alt float-delay-2 glass-card rounded-2xl overflow-hidden shadow-2xl -mt-3 sm:-mt-5 border-pink-400/20" style="--tilt:1.5deg;">
+                            <div class="aspect-[4/3] w-full relative overflow-hidden">
+                                <svg viewBox="0 0 320 240" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="bdayBg" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#3b0764"/>
+                                            <stop offset="100%" stop-color="#be185d"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="320" height="240" fill="url(#bdayBg)"/>
+                                    <!-- Confetti -->
+                                    <rect x="48" y="34" width="12" height="6" rx="3" fill="#fde047" transform="rotate(24 48 34)"/>
+                                    <rect x="242" y="42" width="14" height="6" rx="3" fill="#38bdf8" transform="rotate(-18 242 42)"/>
+                                    <circle cx="92" cy="56" r="5" fill="#f9a8d4"/>
+                                    <circle cx="216" cy="68" r="4.5" fill="#a78bfa"/>
+                                    <!-- Balloons -->
+                                    <ellipse cx="78" cy="118" rx="22" ry="28" fill="#6366f1" opacity="0.85"/>
+                                    <ellipse cx="246" cy="108" rx="22" ry="28" fill="#f472b6" opacity="0.9"/>
+                                    <path d="M78 146 Q82 178 96 196M246 136 Q240 170 226 194" stroke="#e9d5ff" stroke-width="1.5" fill="none" opacity="0.6"/>
+                                    <!-- Cake -->
+                                    <rect x="108" y="138" width="104" height="58" rx="12" fill="#fdf2f8"/>
+                                    <path d="M108 154 Q124 170 140 154 Q156 170 172 154 Q188 170 212 154 L212 138 L108 138 Z" fill="#ec4899"/>
+                                    <rect x="155" y="108" width="10" height="30" rx="4" fill="#fbbf24"/>
+                                    <path d="M160 82 C170 96 168 106 160 110 C152 106 150 96 160 82 Z" fill="#fef08a"/>
+                                </svg>
+                            </div>
+                            <div class="p-3 bg-[#0f1426]/85">
+                                <div class="text-xs font-heading font-bold text-white truncate">Midnight Birthday Bash</div>
+                                <div class="text-[10px] text-pink-300 mt-0.5"><i class="fa-solid fa-cake-candles mr-1"></i>Birthday &bull; Excited</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Graduation Milestone -->
+                        <div class="float-card float-delay-3 glass-card rounded-2xl overflow-hidden shadow-2xl mt-2 sm:mt-4 border-emerald-400/20" style="--tilt:-1.8deg;">
+                            <div class="aspect-[4/3] w-full relative overflow-hidden">
+                                <svg viewBox="0 0 320 240" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="gradBg" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#0f172a"/>
+                                            <stop offset="60%" stop-color="#1e3a8a"/>
+                                            <stop offset="100%" stop-color="#065f46"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="320" height="240" fill="url(#gradBg)"/>
+                                    <circle cx="160" cy="118" r="68" fill="#34d399" opacity="0.14"/>
+                                    <circle cx="72" cy="54" r="3" fill="#fde68a" opacity="0.8"/>
+                                    <circle cx="248" cy="64" r="4" fill="#a7f3d0" opacity="0.8"/>
+                                    <circle cx="222" cy="172" r="3" fill="#fde68a" opacity="0.75"/>
+                                    <!-- Graduation Cap -->
+                                    <polygon points="160,64 252,108 160,152 68,108" fill="#e2e8f0"/>
+                                    <polygon points="160,72 238,108 160,144 82,108" fill="#1e293b"/>
+                                    <path d="M112 132 L112 168 Q160 192 208 168 L208 132" fill="#0f172a"/>
+                                    <path d="M238 112 L238 158" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+                                    <circle cx="238" cy="162" r="6" fill="#fbbf24"/>
+                                </svg>
+                            </div>
+                            <div class="p-3 bg-[#0f1426]/85">
+                                <div class="text-xs font-heading font-bold text-white truncate">Graduation Day Pride</div>
+                                <div class="text-[10px] text-emerald-300 mt-0.5"><i class="fa-solid fa-graduation-cap mr-1"></i>Milestone &bull; Proud</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon icon-purple"><i class="fa-solid fa-calendar-check"></i></div>
-                    <div class="stat-info">
-                        <span class="stat-value" id="stat-total-events">0</span>
-                        <span class="stat-label">Stored Events</span>
+
+            <!-- Infinite Scrolling Occasions & Moods Ribbon -->
+            <div class="marquee-mask overflow-hidden py-3 border-y border-white/10 bg-white/[0.02]">
+                <div class="marquee-track gap-3 text-xs sm:text-sm font-semibold text-gray-300">
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-fire-flame-curved text-amber-300"></i>Diwali Nights</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-graduation-cap text-indigo-300"></i>Graduation Day</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-cake-candles text-pink-300"></i>Birthday Surprises</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-plane text-sky-300"></i>Road Trips</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-house-chimney-heart text-rose-300"></i>Family Reunions</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-music text-purple-300"></i>Live Concerts</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-ring text-amber-200"></i>Anniversaries</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2"><i class="fa-solid fa-trophy text-emerald-300"></i>Career Wins</span>
+                    <!-- Duplicated seamlessly for infinite loop -->
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-fire-flame-curved text-amber-300"></i>Diwali Nights</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-graduation-cap text-indigo-300"></i>Graduation Day</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-cake-candles text-pink-300"></i>Birthday Surprises</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-plane text-sky-300"></i>Road Trips</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-house-chimney-heart text-rose-300"></i>Family Reunions</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-music text-purple-300"></i>Live Concerts</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-ring text-amber-200"></i>Anniversaries</span>
+                    <span class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-2" aria-hidden="true"><i class="fa-solid fa-trophy text-emerald-300"></i>Career Wins</span>
+                </div>
+            </div>
+
+            <!-- Uses / Who It Is For -->
+            <div class="reveal-up space-y-6">
+                <div class="text-center max-w-2xl mx-auto">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-2">Project Uses</p>
+                    <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white">One Place for Every Special Occasion</h2>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card hover-lift rounded-2xl p-5">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg mb-4"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                        <h3 class="font-heading font-bold text-white mb-1.5">Festivals &amp; Culture</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Archive Diwali, Holi, Eid, Christmas, and family celebrations year after year.</p>
+                    </div>
+                    <div class="glass-card hover-lift rounded-2xl p-5">
+                        <div class="w-11 h-11 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-lg mb-4"><i class="fa-solid fa-cake-candles"></i></div>
+                        <h3 class="font-heading font-bold text-white mb-1.5">Birthdays &amp; Parties</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Keep party photos, wish videos, venues, and heartfelt notes organized together.</p>
+                    </div>
+                    <div class="glass-card hover-lift rounded-2xl p-5">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg mb-4"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <h3 class="font-heading font-bold text-white mb-1.5">Life Milestones</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Celebrate graduations, promotions, weddings, and proud personal achievements.</p>
+                    </div>
+                    <div class="glass-card hover-lift rounded-2xl p-5">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg mb-4"><i class="fa-solid fa-plane"></i></div>
+                        <h3 class="font-heading font-bold text-white mb-1.5">Trips &amp; Family Time</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Store travel albums, locations, moods, and tags so no trip is ever lost in chat apps.</p>
                     </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-icon icon-blue"><i class="fa-solid fa-photo-film"></i></div>
-                    <div class="stat-info">
-                        <span class="stat-value" id="stat-media-files">0</span>
-                        <span class="stat-label">Media Files</span>
+            </div>
+
+            <!-- Visual Story Banner (Before vs. After with Animated Timeline SVG) -->
+            <div class="reveal-up glass-panel rounded-3xl p-6 sm:p-10 grid lg:grid-cols-12 gap-8 items-center overflow-hidden relative">
+                <div class="lg:col-span-7 space-y-5">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-pink-300">Why Happy Moments</p>
+                    <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+                        Stop Hunting Through Chat Apps for Your Favorite Photos
+                    </h2>
+                    <div class="grid sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-red-500/10 border border-red-400/20 space-y-1.5">
+                            <div class="font-heading font-bold text-red-200 flex items-center gap-2"><i class="fa-solid fa-circle-xmark"></i> Before</div>
+                            <p class="text-gray-300/85 text-xs leading-relaxed">Photos buried across group chats, unnamed folders, and old phones with no dates or stories attached.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 space-y-1.5">
+                            <div class="font-heading font-bold text-emerald-200 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> With Happy Moments</div>
+                            <p class="text-gray-200 text-xs leading-relaxed">Every event saved with date, mood, location, story notes, photos &amp; videos in one calm chronological timeline.</p>
+                        </div>
                     </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-icon icon-pink"><i class="fa-solid fa-heart"></i></div>
-                    <div class="stat-info">
-                        <span class="stat-value" id="stat-total-likes">0</span>
-                        <span class="stat-label">Total Likes</span>
+
+                <!-- Animated Timeline Illustration SVG -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <svg viewBox="0 0 360 220" class="w-full max-w-sm" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="railGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#818cf8"/>
+                                <stop offset="50%" stop-color="#c084fc"/>
+                                <stop offset="100%" stop-color="#f472b6"/>
+                            </linearGradient>
+                        </defs>
+                        <line x1="56" y1="24" x2="56" y2="196" stroke="url(#railGrad)" stroke-width="3" class="timeline-dash-line"/>
+                        <!-- Node 1 -->
+                        <circle cx="56" cy="44" r="10" fill="#6366f1"/>
+                        <circle cx="56" cy="44" r="4" fill="#fff"/>
+                        <rect x="86" y="24" width="246" height="42" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(129,140,248,0.35)"/>
+                        <text x="104" y="42" font-family="Outfit, sans-serif" font-size="13" font-weight="700" fill="#fff">2026 &bull; Diwali Night</text>
+                        <text x="104" y="57" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#9ca3af">Lanterns, sweets &amp; family laughter</text>
+                        <!-- Node 2 -->
+                        <circle cx="56" cy="110" r="10" fill="#a855f7"/>
+                        <circle cx="56" cy="110" r="4" fill="#fff"/>
+                        <rect x="86" y="90" width="246" height="42" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(192,132,252,0.35)"/>
+                        <text x="104" y="108" font-family="Outfit, sans-serif" font-size="13" font-weight="700" fill="#fff">2025 &bull; Graduation Day</text>
+                        <text x="104" y="123" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#9ca3af">Cap toss, proud smiles &amp; diploma</text>
+                        <!-- Node 3 -->
+                        <circle cx="56" cy="176" r="10" fill="#ec4899"/>
+                        <circle cx="56" cy="176" r="4" fill="#fff"/>
+                        <rect x="86" y="156" width="246" height="42" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(244,114,182,0.35)"/>
+                        <text x="104" y="174" font-family="Outfit, sans-serif" font-size="13" font-weight="700" fill="#fff">2024 &bull; Coastal Road Trip</text>
+                        <text x="104" y="189" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#9ca3af">Golden sunset &amp; favorite playlist</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="reveal-up glass-panel rounded-3xl p-6 sm:p-10">
+                <div class="text-center max-w-2xl mx-auto mb-8">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-2">How It Works</p>
+                    <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white">Start Archiving in 3 Simple Steps</h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6 relative">
+                    <div class="text-center hover-lift p-4 rounded-2xl bg-white/[0.02] border border-white/5">
+                        <div class="w-12 h-12 rounded-2xl btn-gradient text-white font-heading font-bold text-lg flex items-center justify-center mx-auto mb-3">1</div>
+                        <h3 class="font-heading font-bold text-white mb-1">Sign Up or Log In</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">One unified portal verifies your account securely and opens your private vault right away.</p>
+                    </div>
+                    <div class="text-center hover-lift p-4 rounded-2xl bg-white/[0.02] border border-white/5">
+                        <div class="w-12 h-12 rounded-2xl btn-gradient text-white font-heading font-bold text-lg flex items-center justify-center mx-auto mb-3">2</div>
+                        <h3 class="font-heading font-bold text-white mb-1">Create &amp; Upload</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Add an event title, date, mood, location, and attach multiple photos or videos directly from your device.</p>
+                    </div>
+                    <div class="text-center hover-lift p-4 rounded-2xl bg-white/[0.02] border border-white/5">
+                        <div class="w-12 h-12 rounded-2xl btn-gradient text-white font-heading font-bold text-lg flex items-center justify-center mx-auto mb-3">3</div>
+                        <h3 class="font-heading font-bold text-white mb-1">Relive Anytime</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Browse your timeline from phone or laptop, preview memories in the lightbox, and edit anytime.</p>
                     </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-icon icon-amber"><i class="fa-solid fa-hard-drive"></i></div>
-                    <div class="stat-info">
-                        <span class="stat-value" id="stat-categories">0</span>
-                        <span class="stat-label">Categories</span>
+            </div>
+
+            <!-- Bottom Call-to-Action Banner -->
+            <div class="reveal-up relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-indigo-400/25 bg-gradient-to-br from-indigo-950/70 via-purple-950/50 to-pink-950/50">
+                <div class="cta-glow-orb absolute -top-20 -right-20 w-72 h-72 rounded-full bg-pink-500/25 blur-3xl pointer-events-none"></div>
+                <div class="cta-glow-orb absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-indigo-500/30 blur-3xl pointer-events-none" style="animation-delay:2s;"></div>
+                <div class="relative z-10 max-w-xl mx-auto space-y-4">
+                    <div class="w-12 h-12 rounded-2xl btn-gradient flex items-center justify-center text-white text-xl mx-auto shadow-lg">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <h2 class="font-heading text-2xl sm:text-4xl font-extrabold text-white">Every Happy Moment Deserves a Safe Home</h2>
+                    <p class="text-sm text-gray-300 leading-relaxed">Create your private space in seconds — completely free, accessible from every device, and built to last.</p>
+                    <div class="pt-2">
+                        <button id="home-cta-bottom-btn" type="button" class="px-8 py-3.5 rounded-full text-sm sm:text-base font-semibold text-white btn-gradient inline-flex items-center gap-2 min-h-[48px]">
+                            <i class="fa-solid fa-rocket"></i> Get Started Free
+                        </button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Controls: Filters & Views -->
-        <section class="controls-section">
-            <div class="filter-pills" id="category-filter-container">
-                <button class="pill-btn active" data-category="All">
-                    <i class="fa-solid fa-layer-group"></i> All Events
+        <!-- 1. UNIFIED AUTH GATE / SINGLE LOGIN PAGE (Handles both User & Admin verification) -->
+        <section id="auth-gate-view" class="hidden py-8 sm:py-14">
+            <div class="max-w-md mx-auto space-y-4">
+                <button id="auth-back-home-btn" type="button" class="text-xs font-semibold text-gray-400 hover:text-white inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Home
                 </button>
-                <button class="pill-btn" data-category="Concert">
-                    <i class="fa-solid fa-music"></i> Concerts
-                </button>
-                <button class="pill-btn" data-category="Conference">
-                    <i class="fa-solid fa-briefcase"></i> Conferences
-                </button>
-                <button class="pill-btn" data-category="Celebration">
-                    <i class="fa-solid fa-cake-candles"></i> Celebrations
-                </button>
-                <button class="pill-btn" data-category="Sports">
-                    <i class="fa-solid fa-trophy"></i> Sports
-                </button>
-                <button class="pill-btn" data-category="Personal">
-                    <i class="fa-solid fa-user-astronaut"></i> Personal
-                </button>
-                <button class="pill-btn" data-category="Other">
-                    <i class="fa-solid fa-folder-open"></i> Other
-                </button>
-            </div>
 
-            <div class="view-options">
-                <span class="results-count" id="results-count-text">Showing 0 events</span>
-                <div class="view-mode-toggle">
-                    <button id="view-grid-btn" class="icon-btn active" title="Grid View"><i class="fa-solid fa-border-all"></i></button>
-                    <button id="view-list-btn" class="icon-btn" title="List View"><i class="fa-solid fa-list-ul"></i></button>
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl">
+                    <div class="text-center mb-6">
+                        <div class="w-12 h-12 rounded-2xl btn-gradient flex items-center justify-center text-white text-xl mx-auto mb-3">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h2 class="font-heading text-2xl font-bold text-white">Welcome to Happy Moments</h2>
+                        <p class="text-xs text-gray-400 mt-1">One login portal — your role (User or Admin) is verified automatically.</p>
+                    </div>
+
+                    <div class="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10 mb-6">
+                        <button id="gate-tab-login" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg transition bg-indigo-500/30 text-white">Login</button>
+                        <button id="gate-tab-register" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg transition text-gray-400 hover:text-white">Create Account</button>
+                    </div>
+
+                    <div id="auth-error-alert" class="hidden mb-4 p-3 rounded-xl bg-red-500/15 border border-red-400/30 text-red-200 text-sm flex items-start gap-2"></div>
+                    <div id="auth-success-alert" class="hidden mb-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-sm flex items-start gap-2"></div>
+
+                    <!-- Login Form (Single login for both User & Admin) -->
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label for="login-email" class="block text-xs font-semibold text-gray-300 mb-1.5">Email Address</label>
+                            <input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com" class="vault-input">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="login-password" class="block text-xs font-semibold text-gray-300">Password</label>
+                                <button id="open-forgot-btn" type="button" class="text-xs font-semibold text-indigo-300 hover:text-indigo-200">Forgot password?</button>
+                            </div>
+                            <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="vault-input">
+                        </div>
+                        <button id="login-submit-btn" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white btn-gradient inline-flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i> Verify &amp; Login
+                        </button>
+                    </form>
+
+                    <!-- Register Form -->
+                    <form id="register-form" class="hidden space-y-4">
+                        <div>
+                            <label for="reg-name" class="block text-xs font-semibold text-gray-300 mb-1.5">Full Name</label>
+                            <input id="reg-name" type="text" autocomplete="name" required minlength="2" placeholder="e.g. Priya Sharma" class="vault-input">
+                        </div>
+                        <div>
+                            <label for="reg-email" class="block text-xs font-semibold text-gray-300 mb-1.5">Email Address</label>
+                            <input id="reg-email" type="email" autocomplete="email" required placeholder="you@example.com" class="vault-input">
+                        </div>
+                        <div>
+                            <label for="reg-password" class="block text-xs font-semibold text-gray-300 mb-1.5">Password (min 6 characters)</label>
+                            <input id="reg-password" type="password" autocomplete="new-password" required minlength="6" placeholder="Create a strong password" class="vault-input">
+                        </div>
+                        <label for="reg-accept-terms" class="flex items-start gap-2.5 text-xs text-gray-300 leading-relaxed cursor-pointer select-none p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
+                            <input id="reg-accept-terms" type="checkbox" required class="mt-0.5 w-4 h-4 rounded accent-indigo-500 shrink-0 cursor-pointer">
+                            <span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline font-semibold">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline font-semibold">Privacy Policy</a> (including admin moderation rules).</span>
+                        </label>
+                        <button id="register-submit-btn" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white btn-gradient inline-flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-check"></i> Create Account
+                        </button>
+                    </form>
+
+                    <!-- Forgot Password Form -->
+                    <form id="forgot-form" class="hidden space-y-4">
+                        <p class="text-xs text-gray-400">Enter your email address and we will send you a secure reset token (valid for 30 minutes).</p>
+                        <div>
+                            <label for="forgot-email" class="block text-xs font-semibold text-gray-300 mb-1.5">Email Address</label>
+                            <input id="forgot-email" type="email" autocomplete="email" required placeholder="you@example.com" class="vault-input">
+                        </div>
+                        <button id="forgot-submit-btn" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white btn-gradient">Send Reset Instructions</button>
+                        <div class="flex items-center justify-between text-xs pt-1">
+                            <button id="forgot-back-btn" type="button" class="text-gray-400 hover:text-white">&larr; Back to login</button>
+                            <button id="have-token-btn" type="button" class="text-indigo-300 hover:text-indigo-200 font-semibold">I have a reset token</button>
+                        </div>
+                    </form>
+
+                    <!-- Reset Password Form -->
+                    <form id="reset-form" class="hidden space-y-4">
+                        <p class="text-xs text-gray-400">Paste your reset token and choose a new password.</p>
+                        <div>
+                            <label for="reset-token" class="block text-xs font-semibold text-gray-300 mb-1.5">Reset Token</label>
+                            <input id="reset-token" type="text" required placeholder="Paste reset token" class="vault-input font-mono text-xs">
+                        </div>
+                        <div>
+                            <label for="reset-new-password" class="block text-xs font-semibold text-gray-300 mb-1.5">New Password</label>
+                            <input id="reset-new-password" type="password" autocomplete="new-password" required minlength="6" placeholder="Minimum 6 characters" class="vault-input">
+                        </div>
+                        <button id="reset-submit-btn" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white btn-gradient">Update Password</button>
+                        <button id="reset-back-btn" type="button" class="w-full text-xs text-gray-400 hover:text-white">&larr; Back to login</button>
+                    </form>
+
+                    <!-- Authenticator App 2FA Login Step (Shown only if 2FA is enabled on account) -->
+                    <form id="totp-login-form" class="hidden space-y-4">
+                        <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-indigo-100">
+                            <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Open your authenticator app (Google Authenticator, Authy, or Bitwarden) and enter the 6-digit code.
+                        </div>
+                        <div>
+                            <label for="totp-login-code" class="block text-xs font-semibold text-gray-300 mb-1.5">6-Digit Authenticator Code</label>
+                            <input id="totp-login-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="123456" class="vault-input text-center font-mono text-lg tracking-[0.4em]">
+                        </div>
+                        <button id="totp-login-submit-btn" type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white btn-gradient">Verify Code &amp; Sign In</button>
+                        <button id="totp-login-back-btn" type="button" class="w-full text-xs text-gray-400 hover:text-white">&larr; Back to login</button>
+                    </form>
                 </div>
             </div>
         </section>
 
-        <!-- Event Cards Grid / List -->
-        <section class="events-gallery-section">
-            <div id="events-grid" class="events-grid">
-                <!-- Dynamic cards populated by script.js -->
+        <!-- 2. PRIVATE VAULT DASHBOARD (Shown when authenticated) -->
+        <section id="vault-dashboard-view" class="hidden space-y-6">
+            <!-- Email Verification Banner (Shown when email is not yet verified) -->
+            <div id="verify-email-banner" class="hidden rounded-2xl p-3.5 sm:p-4 bg-amber-500/10 border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-amber-100">
+                    <i class="fa-solid fa-envelope-circle-check text-amber-300 text-base shrink-0 mt-0.5 sm:mt-0"></i>
+                    <span>Please verify your email address to secure account recovery and password resets.</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="banner-verify-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/40 text-amber-100 transition">
+                        Verify Email
+                    </button>
+                </div>
             </div>
 
-            <!-- Empty State -->
-            <div id="empty-state" class="empty-state hidden">
-                <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>
-                <h3>No Events Found</h3>
-                <p>No stored events match your query or category filter. Store your first event to get started!</p>
-                <button id="empty-upload-btn" class="btn btn-primary mt-4">
-                    <i class="fa-solid fa-plus"></i> Add Event Memory
-                </button>
+            <!-- Stats Header -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-1">
+                        <i class="fa-solid fa-lock text-[10px]"></i> Private Vault
+                    </p>
+                    <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        <span id="dashboard-greeting">Welcome back</span>, <span id="dashboard-user-name" class="gradient-text">Friend</span>
+                    </h1>
+                    <p class="text-sm text-gray-400 mt-1">All your cherished festivals, milestones, photos &amp; videos in chronological order.</p>
+                </div>
+                <div id="upload-provider-badge" class="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="upload-provider-label">Checking storage...</span>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div>
+                        <div id="stat-total-events" class="font-heading text-2xl font-bold text-white leading-none">0</div>
+                        <div class="text-xs text-gray-400 mt-1">Memories</div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-photo-film"></i></div>
+                    <div>
+                        <div id="stat-total-media" class="font-heading text-2xl font-bold text-white leading-none">0</div>
+                        <div class="text-xs text-gray-400 mt-1">Photos &amp; Videos</div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-tags"></i></div>
+                    <div>
+                        <div id="stat-categories" class="font-heading text-2xl font-bold text-white leading-none">0</div>
+                        <div class="text-xs text-gray-400 mt-1">Categories</div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div>
+                        <div id="stat-years" class="font-heading text-2xl font-bold text-white leading-none">0</div>
+                        <div class="text-xs text-gray-400 mt-1">Years Covered</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Search -->
+            <div class="md:hidden relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input id="mobile-search-input" type="text" placeholder="Search memories, tags, location..." class="vault-input !rounded-full !pl-10 text-sm">
+            </div>
+
+            <!-- Filters & View Controls -->
+            <div class="glass-panel rounded-2xl p-4 space-y-4">
+                <div id="category-filter-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/10">
+                    <div class="grid grid-cols-3 gap-2 w-full sm:w-auto sm:flex sm:items-center">
+                        <select id="year-filter" aria-label="Filter by year" class="vault-input !py-2 !px-2 sm:!px-3 text-xs sm:text-sm !rounded-lg sm:!w-auto min-w-0">
+                            <option value="All">All Years</option>
+                        </select>
+                        <select id="mood-filter" aria-label="Filter by mood" class="vault-input !py-2 !px-2 sm:!px-3 text-xs sm:text-sm !rounded-lg sm:!w-auto min-w-0">
+                            <option value="All">Moods</option>
+                            <option value="Joyful">Joyful</option>
+                            <option value="Grateful">Grateful</option>
+                            <option value="Proud">Proud</option>
+                            <option value="Nostalgic">Nostalgic</option>
+                            <option value="Excited">Excited</option>
+                            <option value="Peaceful">Peaceful</option>
+                        </select>
+                        <select id="sort-order" aria-label="Sort order" class="vault-input !py-2 !px-2 sm:!px-3 text-xs sm:text-sm !rounded-lg sm:!w-auto min-w-0">
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+                        <span id="results-count-text" class="text-xs sm:text-sm text-gray-400">0 memories</span>
+                        <div class="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
+                            <button id="view-timeline-btn" type="button" title="Chronological Timeline" aria-label="Timeline view" class="view-toggle-btn min-w-[36px] min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-500 text-white">
+                                <i class="fa-solid fa-timeline"></i>
+                            </button>
+                            <button id="view-grid-btn" type="button" title="Gallery Grid" aria-label="Grid view" class="view-toggle-btn min-w-[36px] min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white">
+                                <i class="fa-solid fa-border-all"></i>
+                            </button>
+                            <button id="view-list-btn" type="button" title="List View" aria-label="List view" class="view-toggle-btn min-w-[36px] min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-gray-400 hover:text-white">
+                                <i class="fa-solid fa-list-ul"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Loading State -->
-            <div id="loading-state" class="loading-state">
-                <div class="spinner"></div>
-                <p>Fetching event vault...</p>
+            <div id="loading-state" class="hidden py-20 text-center">
+                <div class="w-11 h-11 border-4 border-white/10 border-t-indigo-400 rounded-full animate-spin mx-auto mb-3"></div>
+                <p class="text-sm text-gray-400">Loading your private memories...</p>
+            </div>
+
+            <!-- Gallery / Timeline Output -->
+            <div id="events-container" class="min-h-[260px]"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden glass-card rounded-3xl p-10 sm:p-14 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i class="fa-solid fa-camera-retro"></i>
+                </div>
+                <h3 class="font-heading text-xl font-bold text-white mb-2">No memories found yet</h3>
+                <p class="text-sm text-gray-400 max-w-md mx-auto mb-6">Start capturing your favorite moments — like Diwali 2026, Graduation, or a family trip — with multiple photos and videos.</p>
+                <button id="empty-add-btn" type="button" class="px-5 py-2.5 rounded-full text-sm font-semibold text-white btn-gradient inline-flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Add Your First Memory
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. FULL-ACCESS ADMIN PANEL (Shown only to role === 'admin') -->
+        <section id="admin-panel-view" class="hidden space-y-6">
+            <!-- Admin Personalized Greeting & Live App Status Banner -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-widest text-amber-300">
+                            <i class="fa-solid fa-crown text-[10px]"></i> Administrator Console
+                        </span>
+                        <span id="admin-app-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">
+                            <span id="admin-app-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="admin-app-status-text">Checking status...</span>
+                        </span>
+                    </div>
+                    <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        <span id="admin-greeting">Welcome</span>, <span id="admin-name" class="gradient-text">Admin</span>
+                    </h1>
+                    <p id="admin-summary-line" class="text-sm text-gray-400">
+                        Loading application health, active users, and 30-day growth insights...
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button id="admin-refresh-btn" type="button" class="px-4 py-2 rounded-full text-sm font-semibold text-gray-100 bg-white/5 border border-white/10 hover:bg-white/10 transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-rotate"></i> Refresh
+                    </button>
+                    <button id="admin-back-to-vault-btn" type="button" class="px-4 py-2 rounded-full text-sm font-semibold text-white btn-gradient inline-flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> My Vault
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Global KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                        <span id="admin-user-growth-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-200">0%</span>
+                    </div>
+                    <div>
+                        <div id="admin-stat-users" class="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-none">0</div>
+                        <div id="admin-stat-users-sub" class="text-xs text-gray-400 mt-1.5">Total users</div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center"><i class="fa-solid fa-user-plus"></i></div>
+                        <span class="text-[11px] text-gray-400 font-semibold">30 days</span>
+                    </div>
+                    <div>
+                        <div id="admin-stat-new-users" class="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-none">0</div>
+                        <div id="admin-stat-new-users-sub" class="text-xs text-gray-400 mt-1.5">vs 0 prev 30d</div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></div>
+                        <span id="admin-event-growth-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-200">0%</span>
+                    </div>
+                    <div>
+                        <div id="admin-stat-events" class="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-none">0</div>
+                        <div id="admin-stat-events-sub" class="text-xs text-gray-400 mt-1.5">0 avg / user</div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center"><i class="fa-solid fa-photo-film"></i></div>
+                        <span id="admin-stat-db" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-gray-200 capitalize">--</span>
+                    </div>
+                    <div>
+                        <div id="admin-stat-media" class="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-none">0</div>
+                        <div id="admin-stat-storage" class="text-xs text-gray-400 mt-1.5">0 B tracked</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Growth Trend & System Health Row -->
+            <div class="grid lg:grid-cols-12 gap-4">
+                <!-- 6-Month Growth Trend -->
+                <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-heading text-base font-bold text-white">6-Month Growth Trend</h2>
+                            <p class="text-xs text-gray-400">New user signups and created events per month</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] text-gray-300">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Users</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-400"></span>Events</span>
+                        </div>
+                    </div>
+                    <div id="admin-growth-chart" class="grid grid-cols-6 gap-2 sm:gap-3 items-end h-40 pt-4"></div>
+                </div>
+
+                <!-- Application Status & Top Categories -->
+                <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+                    <div>
+                        <h2 class="font-heading text-base font-bold text-white mb-2.5">Application Health</h2>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                <div class="text-gray-400">Environment</div>
+                                <div id="admin-health-env" class="font-semibold text-white capitalize mt-0.5">--</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                <div class="text-gray-400">Server Uptime</div>
+                                <div id="admin-health-uptime" class="font-semibold text-white mt-0.5">--</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                <div class="text-gray-400">Runtime</div>
+                                <div id="admin-health-node" class="font-semibold text-white mt-0.5">--</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                <div class="text-gray-400">Media Storage</div>
+                                <div id="admin-health-storage" class="font-semibold text-white mt-0.5 truncate">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-white/10">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Top Event Categories</h3>
+                        <div id="admin-categories-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="grid grid-cols-3 sm:inline-flex items-center gap-1.5 sm:gap-2 p-1 rounded-2xl bg-white/5 border border-white/10 w-full sm:w-fit">
+                <button id="admin-tab-users" type="button" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/25 text-amber-100 transition inline-flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-users-gear"></i> <span>Users</span>
+                </button>
+                <button id="admin-tab-events" type="button" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-layer-group"></i> <span>Events</span>
+                </button>
+                <button id="admin-tab-logs" type="button" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-terminal"></i> <span>Logs</span>
+                </button>
+            </div>
+
+            <!-- Users Management Panel -->
+            <div id="admin-users-panel" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="font-heading text-lg font-bold text-white">Registered Accounts</h2>
+                    <input id="admin-user-search" type="text" placeholder="Search name or email..." class="vault-input sm:!w-64 !py-2 text-sm">
+                </div>
+                <!-- Mobile Stacked Cards (Easy thumb access, zero horizontal scroll) -->
+                <div id="admin-users-cards" class="md:hidden space-y-3"></div>
+                <!-- Desktop Table -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left text-sm min-w-[680px]">
+                        <thead>
+                            <tr class="text-xs uppercase tracking-wider text-gray-400 border-b border-white/10">
+                                <th class="pb-3 pr-4">User</th>
+                                <th class="pb-3 pr-4">Role</th>
+                                <th class="pb-3 pr-4">Status</th>
+                                <th class="pb-3 pr-4">Events / Media</th>
+                                <th class="pb-3 pr-4">Joined</th>
+                                <th class="pb-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-tbody" class="divide-y divide-white/5"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- All Events Moderation Panel -->
+            <div id="admin-events-panel" class="hidden space-y-4">
+                <div class="glass-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <input id="admin-event-search" type="text" placeholder="Search all events..." class="vault-input sm:col-span-5 !py-2 text-sm min-w-0">
+                    <select id="admin-event-owner-filter" aria-label="Filter by owner" class="vault-input sm:col-span-4 !py-2 text-sm w-full min-w-0">
+                        <option value="All">All Owners</option>
+                    </select>
+                    <select id="admin-event-category-filter" aria-label="Filter by category" class="vault-input sm:col-span-3 !py-2 text-sm w-full min-w-0">
+                        <option value="All">All Categories</option>
+                        <option value="Festival">Festival</option>
+                        <option value="Birthday">Birthday</option>
+                        <option value="Milestone">Milestone</option>
+                        <option value="Celebration">Celebration</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Family">Family</option>
+                        <option value="Concert">Concert</option>
+                        <option value="Conference">Conference</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div id="admin-events-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="admin-events-empty" class="hidden glass-card rounded-2xl p-10 text-center text-sm text-gray-400">
+                    No events match the selected admin filters.
+                </div>
+            </div>
+
+            <!-- System Logs Panel (Zero-cost self-hosted error monitoring) -->
+            <div id="admin-logs-panel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-heading text-lg font-bold text-white">System Logs &amp; Errors</h2>
+                        <p class="text-xs text-gray-400">Self-hosted runtime log buffer (last 100 entries, secrets automatically redacted).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="admin-logs-level-filter" aria-label="Filter logs by level" class="vault-input !w-auto !py-1.5 text-xs">
+                            <option value="all">All Levels</option>
+                            <option value="error">Errors</option>
+                            <option value="warn">Warnings</option>
+                            <option value="info">Info</option>
+                        </select>
+                        <button id="admin-logs-refresh-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 border border-white/10 hover:bg-white/10 text-gray-200">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="admin-logs-list" class="space-y-2 max-h-[420px] overflow-y-auto font-mono text-xs"></div>
             </div>
         </section>
     </main>
 
-    <!-- Authentication Modal (Login / Sign Up) -->
-    <div id="auth-modal" class="modal-backdrop hidden">
-        <div class="modal-card auth-modal-card">
-            <div class="modal-header">
-                <h2><i class="fa-solid fa-shield-halved gradient-icon"></i> Account Portal</h2>
-                <button id="close-auth-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+    <!-- CREATE / EDIT EVENT MODAL -->
+    <div id="event-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+        <div class="glass-panel modal-animate rounded-3xl w-full max-w-2xl max-h-[calc(100dvh-1.25rem)] overflow-y-auto p-4 sm:p-7 shadow-2xl my-auto">
+            <div class="sticky top-0 z-10 -mx-4 px-4 sm:-mx-7 sm:px-7 pb-3 pt-1 mb-4 bg-[#0f1426]/95 backdrop-blur-md border-b border-white/10 flex items-center justify-between">
+                <h2 id="event-modal-title" class="font-heading text-lg sm:text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-folder-plus gradient-text"></i> Add Happy Moment
+                </h2>
+                <button id="close-event-modal-btn" type="button" aria-label="Close modal" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
 
-            <!-- Auth Tabs -->
-            <div class="auth-tabs">
-                <button id="tab-login" class="auth-tab active"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
-                <button id="tab-register" class="auth-tab"><i class="fa-solid fa-user-plus"></i> Create Account</button>
-            </div>
+            <form id="event-form" class="space-y-4">
+                <input type="hidden" id="event-edit-id">
 
-            <!-- Auth Alert Notice -->
-            <div id="auth-error-alert" class="alert-box error hidden"></div>
-            <div id="auth-success-alert" class="alert-box success hidden"></div>
-
-            <!-- Login Form -->
-            <form id="login-form" class="modal-form auth-form">
-                <div class="form-group">
-                    <label for="login-account">Email or Username <span class="required">*</span></label>
-                    <div class="input-with-icon">
-                        <i class="fa-solid fa-user"></i>
-                        <input type="text" id="login-account" placeholder="Enter username or email address" required>
-                    </div>
+                <div>
+                    <label for="ev-title" class="block text-xs font-semibold text-gray-300 mb-1.5">Event Title <span class="text-pink-400">*</span></label>
+                    <input id="ev-title" type="text" required maxlength="140" placeholder="e.g. Diwali 2026, Graduation Day" class="vault-input">
                 </div>
 
-                <div class="form-group">
-                    <label for="login-password">Password <span class="required">*</span></label>
-                    <div class="input-with-icon">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="login-password" placeholder="Enter your password" required>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">
-                        <i class="fa-solid fa-right-to-bracket"></i> Log In
-                    </button>
-                </div>
-            </form>
-
-            <!-- Register Form -->
-            <form id="register-form" class="modal-form auth-form hidden">
-                <div class="form-group">
-                    <label for="reg-username">Username <span class="required">*</span></label>
-                    <div class="input-with-icon">
-                        <i class="fa-solid fa-at"></i>
-                        <input type="text" id="reg-username" placeholder="Choose a unique username" required minlength="3">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="reg-email">Email Address <span class="required">*</span></label>
-                    <div class="input-with-icon">
-                        <i class="fa-solid fa-envelope"></i>
-                        <input type="email" id="reg-email" placeholder="name@example.com" required>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="reg-password">Password <span class="required">*</span></label>
-                    <div class="input-with-icon">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="reg-password" placeholder="Minimum 6 characters" required minlength="6">
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="submit" id="register-submit-btn" class="btn btn-primary btn-block">
-                        <i class="fa-solid fa-user-check"></i> Complete Sign Up
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Upload / Store Event Modal -->
-    <div id="upload-modal" class="modal-backdrop hidden">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2><i class="fa-solid fa-folder-plus gradient-icon"></i> Store New Event Memory</h2>
-                <button id="close-upload-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <form id="event-upload-form" class="modal-form" enctype="multipart/form-data">
-                <div class="form-group">
-                    <label for="event-title">Event Title <span class="required">*</span></label>
-                    <input type="text" id="event-title" name="title" placeholder="e.g. Summer Music Festival 2026" required>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group col">
-                        <label for="event-category">Category <span class="required">*</span></label>
-                        <select id="event-category" name="category" required>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ev-category" class="block text-xs font-semibold text-gray-300 mb-1.5">Category <span class="text-pink-400">*</span></label>
+                        <select id="ev-category" required class="vault-input">
+                            <option value="Festival">Festival</option>
+                            <option value="Birthday">Birthday</option>
+                            <option value="Milestone">Milestone</option>
+                            <option value="Celebration">Celebration</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Family">Family</option>
                             <option value="Concert">Concert</option>
                             <option value="Conference">Conference</option>
-                            <option value="Celebration">Celebration</option>
                             <option value="Sports">Sports</option>
                             <option value="Personal">Personal</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
-                    <div class="form-group col">
-                        <label for="event-location">Location / Venue</label>
-                        <input type="text" id="event-location" name="location" placeholder="e.g. San Francisco, CA">
+                    <div>
+                        <label for="ev-date" class="block text-xs font-semibold text-gray-300 mb-1.5">Event Date <span class="text-pink-400">*</span></label>
+                        <input id="ev-date" type="date" required class="vault-input">
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="event-description">Event Description & Notes</label>
-                    <textarea id="event-description" name="description" rows="3" placeholder="Key highlights, memories, or schedule summary..."></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="event-tags">Tags (comma separated)</label>
-                    <input type="text" id="event-tags" name="tags" placeholder="e.g. music, festival, VIP, 2026">
-                </div>
-
-                <div class="form-group">
-                    <label>Media Asset Upload <span class="required">*</span></label>
-                    <div class="drop-zone" id="drop-zone">
-                        <input type="file" id="media-file-input" name="file" accept="image/*,video/*,audio/*,application/pdf" required class="file-input-hidden">
-                        <div class="drop-zone-content" id="drop-zone-content">
-                            <div class="drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
-                            <p class="drop-text">Drag & drop your image, video, audio or doc here</p>
-                            <span class="drop-subtext">or <span class="browse-link">browse from device</span></span>
-                            <span class="file-limits">Supports JPG, PNG, GIF, MP4, MP3, WAV, PDF (Max 50MB)</span>
-                        </div>
-                        <div class="file-preview-container hidden" id="file-preview-container">
-                            <div class="preview-media" id="preview-media-box"></div>
-                            <div class="preview-details">
-                                <span class="preview-filename" id="preview-filename">filename.jpg</span>
-                                <span class="preview-filesize" id="preview-filesize">2.4 MB</span>
-                            </div>
-                            <button type="button" class="remove-file-btn" id="remove-file-btn" title="Remove file"><i class="fa-solid fa-trash"></i></button>
-                        </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ev-location" class="block text-xs font-semibold text-gray-300 mb-1.5">Location / Venue</label>
+                        <input id="ev-location" type="text" maxlength="160" placeholder="e.g. Jaipur, India" class="vault-input">
                     </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" id="cancel-upload-btn" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" id="submit-event-btn" class="btn btn-primary">
-                        <i class="fa-solid fa-box-archive"></i> Store Event Memory
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Edit Event Modal -->
-    <div id="edit-modal" class="modal-backdrop hidden">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2><i class="fa-solid fa-pen-to-square gradient-icon"></i> Update Event Memory</h2>
-                <button id="close-edit-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <form id="event-edit-form" class="modal-form" enctype="multipart/form-data">
-                <input type="hidden" id="edit-event-id">
-                
-                <div class="form-group">
-                    <label for="edit-event-title">Event Title <span class="required">*</span></label>
-                    <input type="text" id="edit-event-title" name="title" required>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group col">
-                        <label for="edit-event-category">Category <span class="required">*</span></label>
-                        <select id="edit-event-category" name="category" required>
-                            <option value="Concert">Concert</option>
-                            <option value="Conference">Conference</option>
-                            <option value="Celebration">Celebration</option>
-                            <option value="Sports">Sports</option>
-                            <option value="Personal">Personal</option>
-                            <option value="Other">Other</option>
+                    <div>
+                        <label for="ev-mood" class="block text-xs font-semibold text-gray-300 mb-1.5">Mood</label>
+                        <select id="ev-mood" class="vault-input">
+                            <option value="">Select mood (optional)</option>
+                            <option value="Joyful">Joyful</option>
+                            <option value="Grateful">Grateful</option>
+                            <option value="Proud">Proud</option>
+                            <option value="Nostalgic">Nostalgic</option>
+                            <option value="Excited">Excited</option>
+                            <option value="Peaceful">Peaceful</option>
                         </select>
                     </div>
-                    <div class="form-group col">
-                        <label for="edit-event-location">Location / Venue</label>
-                        <input type="text" id="edit-event-location" name="location">
+                </div>
+
+                <div>
+                    <label for="ev-tags" class="block text-xs font-semibold text-gray-300 mb-1.5">Tags (comma separated)</label>
+                    <input id="ev-tags" type="text" placeholder="e.g. diwali, lights, family, celebration" class="vault-input">
+                </div>
+
+                <div>
+                    <label for="ev-description" class="block text-xs font-semibold text-gray-300 mb-1.5">Story &amp; Notes</label>
+                    <textarea id="ev-description" rows="3" maxlength="2000" placeholder="Write down the favorite highlights of this moment..." class="vault-input resize-y"></textarea>
+                </div>
+
+                <!-- Multi-Media Direct Upload Drop Zone -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold text-gray-300">Photos, Videos &amp; Files (multiple allowed)</label>
+                        <span id="upload-hint-text" class="text-[11px] text-indigo-300"></span>
+                    </div>
+
+                    <div id="drop-zone" class="drop-zone border-2 border-dashed border-white/15 rounded-2xl p-5 text-center cursor-pointer hover:border-indigo-400/60 hover:bg-indigo-500/5 transition">
+                        <input id="media-file-input" type="file" multiple accept="image/*,video/*,audio/*,application/pdf" class="hidden">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-indigo-400 mb-2"></i>
+                        <p class="text-sm font-semibold text-gray-200">Tap to choose or drag &amp; drop multiple files</p>
+                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, WebP, MP4, WebM, MOV, MP3, PDF &bull; Direct browser upload when cloud is configured</p>
+                    </div>
+
+                    <!-- Existing media (when editing) -->
+                    <div id="existing-media-preview" class="hidden mt-3">
+                        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-2">Saved Media</p>
+                        <div id="existing-media-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+                    </div>
+
+                    <!-- Newly queued files -->
+                    <div id="queued-media-preview" class="hidden mt-3">
+                        <p class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold mb-2">Ready to Upload</p>
+                        <div id="queued-media-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="upload-progress-wrap" class="hidden mt-3 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs text-indigo-200">
+                            <span id="upload-progress-label">Uploading...</span>
+                            <span id="upload-progress-pct">0%</span>
+                        </div>
+                        <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                            <div id="upload-progress-bar" class="h-full btn-gradient transition-all duration-200" style="width: 0%;"></div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="edit-event-description">Event Description & Notes</label>
-                    <textarea id="edit-event-description" name="description" rows="3"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="edit-event-tags">Tags (comma separated)</label>
-                    <input type="text" id="edit-event-tags" name="tags">
-                </div>
-
-                <div class="form-group">
-                    <label>Replace Media Asset (Optional)</label>
-                    <div class="drop-zone" id="edit-drop-zone">
-                        <input type="file" id="edit-media-file-input" name="file" accept="image/*,video/*,audio/*,application/pdf" class="file-input-hidden">
-                        <div class="drop-zone-content" id="edit-drop-zone-content">
-                            <div class="drop-icon"><i class="fa-solid fa-arrow-rotate-right"></i></div>
-                            <p class="drop-text">Drag new file or click to replace current file</p>
-                            <span class="file-limits">Leave empty to keep existing media</span>
-                        </div>
-                        <div class="file-preview-container hidden" id="edit-file-preview-container">
-                            <div class="preview-media" id="edit-preview-media-box"></div>
-                            <div class="preview-details">
-                                <span class="preview-filename" id="edit-preview-filename">filename.jpg</span>
-                                <span class="preview-filesize" id="edit-preview-filesize">2.4 MB</span>
-                            </div>
-                            <button type="button" class="remove-file-btn" id="edit-remove-file-btn" title="Remove new file"><i class="fa-solid fa-trash"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" id="cancel-edit-btn" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" id="submit-edit-btn" class="btn btn-primary">
-                        <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button id="cancel-event-modal-btn" type="button" class="px-4 py-2.5 rounded-full text-sm font-semibold text-gray-200 bg-white/5 border border-white/10 hover:bg-white/10 transition">Cancel</button>
+                    <button id="save-event-btn" type="submit" class="px-6 py-2.5 rounded-full text-sm font-semibold text-white btn-gradient inline-flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Memory
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Media / Event Lightbox Modal -->
-    <div id="lightbox-modal" class="modal-backdrop hidden">
-        <div class="lightbox-content">
-            <button id="close-lightbox-btn" class="lightbox-close"><i class="fa-solid fa-xmark"></i></button>
-            <div class="lightbox-body">
-                <div class="lightbox-media-wrapper" id="lightbox-media-wrapper">
-                    <!-- Dynamic image/video/audio player -->
-                </div>
-                <div class="lightbox-details">
-                    <div class="lb-header-line">
-                        <span class="category-tag" id="lb-category">Category</span>
-                        <span class="lb-author" id="lb-author"><i class="fa-solid fa-user"></i> <span id="lb-author-name">Anonymous</span></span>
-                    </div>
-                    <h2 id="lb-title">Event Title</h2>
-                    <p class="lb-meta"><i class="fa-regular fa-clock"></i> <span id="lb-date">Date</span> &bull; <i class="fa-solid fa-location-dot"></i> <span id="lb-location">Location</span></p>
-                    <p class="lb-description" id="lb-description">Description text...</p>
-                    <div class="lb-tags" id="lb-tags"></div>
-                    
-                    <div class="lb-actions">
-                        <button id="lb-like-btn" class="btn btn-secondary">
-                            <i class="fa-solid fa-heart"></i> <span id="lb-like-count">0</span> Likes
+    <!-- LIGHTBOX / MULTI-MEDIA VIEWER MODAL -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+        <div class="glass-panel modal-animate rounded-3xl w-full max-w-5xl max-h-[calc(100dvh-1.25rem)] overflow-y-auto relative shadow-2xl my-auto">
+            <button id="close-lightbox-btn" type="button" aria-label="Close viewer" class="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-black/75 hover:bg-black text-white border border-white/20 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="grid lg:grid-cols-12">
+                <!-- Media Stage -->
+                <div class="lg:col-span-7 bg-black/80 flex flex-col justify-between min-h-[240px] sm:min-h-[420px]">
+                    <div class="relative flex-1 flex items-center justify-center p-2">
+                        <button id="lb-prev-btn" type="button" aria-label="Previous media" class="hidden absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 hover:bg-black/90 text-white border border-white/20 flex items-center justify-center" title="Previous">
+                            <i class="fa-solid fa-chevron-left"></i>
                         </button>
-                        <a id="lb-download-btn" href="#" download class="btn btn-secondary">
-                            <i class="fa-solid fa-download"></i> Download
+                        <div id="lb-media-stage" class="w-full h-full flex items-center justify-center max-h-[460px] sm:max-h-[520px]"></div>
+                        <button id="lb-next-btn" type="button" aria-label="Next media" class="hidden absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 hover:bg-black/90 text-white border border-white/20 flex items-center justify-center" title="Next">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div id="lb-thumbs-strip" class="hidden flex items-center gap-2 p-2.5 overflow-x-auto no-scrollbar bg-black/60 border-t border-white/10"></div>
+                </div>
+
+                <!-- Event Details -->
+                <div class="lg:col-span-5 p-4 sm:p-7 flex flex-col gap-4 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 pr-8">
+                        <span id="lb-category" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/20">Festival</span>
+                        <span id="lb-mood" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-200 border border-pink-400/20"></span>
+                        <span id="lb-owner" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/25 break-all"></span>
+                    </div>
+
+                    <div>
+                        <h2 id="lb-title" class="font-heading text-xl sm:text-2xl font-bold text-white leading-snug break-words">Event Title</h2>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400 mt-2">
+                            <span><i class="fa-regular fa-calendar mr-1 text-indigo-300"></i><span id="lb-date"></span></span>
+                            <span id="lb-location-wrap"><i class="fa-solid fa-location-dot mr-1 text-pink-300"></i><span id="lb-location"></span></span>
+                        </div>
+                    </div>
+
+                    <p id="lb-description" class="text-sm text-gray-200 leading-relaxed whitespace-pre-line break-words"></p>
+                    <div id="lb-tags" class="flex flex-wrap gap-1.5"></div>
+
+                    <div class="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+                        <a id="lb-download-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden min-h-[42px] px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/5 border border-white/10 hover:bg-white/10 text-gray-100 inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> Open / Download
                         </a>
-                        <button id="lb-edit-btn" class="btn btn-secondary">
+                        <button id="lb-edit-btn" type="button" class="min-h-[42px] px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500/20 border border-indigo-400/30 hover:bg-indigo-500/30 text-indigo-100 inline-flex items-center gap-1.5">
                             <i class="fa-solid fa-pen-to-square"></i> Edit
                         </button>
-                        <button id="lb-delete-btn" class="btn btn-danger">
+                        <button id="lb-delete-btn" type="button" class="min-h-[42px] px-4 py-2.5 rounded-xl text-xs font-semibold bg-red-500/15 border border-red-400/30 hover:bg-red-500/25 text-red-200 inline-flex items-center gap-1.5">
                             <i class="fa-solid fa-trash"></i> Delete
                         </button>
                     </div>
@@ -431,17 +1068,150 @@
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="toast-container"></div>
+    <!-- ACCOUNT & PRIVACY MODAL (Verification, Data Export & Self-Deletion) -->
+    <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+        <div class="glass-panel modal-animate rounded-3xl w-full max-w-lg max-h-[calc(100dvh-1.25rem)] overflow-y-auto p-5 sm:p-6 shadow-2xl my-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 class="font-heading text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield gradient-text"></i> Account &amp; Privacy
+                </h2>
+                <button id="close-account-modal-btn" type="button" aria-label="Close account modal" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2 text-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="account-name" class="font-bold text-white truncate">--</span>
+                    <span id="account-role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-200">User</span>
+                </div>
+                <div id="account-email" class="text-xs text-gray-400 truncate">--</div>
+                <div class="pt-1 flex items-center gap-2">
+                    <span id="account-verify-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/25">Unverified</span>
+                </div>
+            </div>
+
+            <!-- Email Verification Box (6-digit Email OTP Code or Link) -->
+            <div id="account-verify-box" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-3">
+                <p class="text-xs text-amber-100">Enter the <strong>6-digit code</strong> sent to your email address (or click the link in your inbox).</p>
+                <div class="flex flex-wrap gap-2">
+                    <button id="account-resend-verify-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 border border-amber-400/30 transition">
+                        Send 6-Digit Email Code
+                    </button>
+                </div>
+                <form id="account-verify-form" class="flex flex-col sm:flex-row gap-2">
+                    <input id="account-verify-token" type="text" required placeholder="Enter 6-digit code (e.g. 123456)" class="vault-input !py-2 text-xs font-mono flex-1 tracking-wider">
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white btn-gradient shrink-0">Verify</button>
+                </form>
+            </div>
+
+            <!-- Free Phone Authenticator 2FA (TOTP — Zero SMS Cost) -->
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-heading font-bold text-white text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-mobile-screen-button text-indigo-300"></i> Phone 2FA (Authenticator App)
+                    </h3>
+                    <span id="account-2fa-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/10 text-gray-300">Off</span>
+                </div>
+                <p class="text-xs text-gray-400">Free offline 6-digit codes using <strong>Google Authenticator</strong>, <strong>Authy</strong>, or <strong>Bitwarden</strong> — no SMS charges.</p>
+
+                <button id="account-2fa-setup-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-100 transition">
+                    Set Up Phone 2FA
+                </button>
+
+                <div id="account-2fa-setup-box" class="hidden space-y-2.5 p-3 rounded-xl bg-black/30 border border-indigo-400/20">
+                    <p class="text-[11px] text-gray-300">1. Open your authenticator app &rarr; <strong>Add Account</strong> &rarr; <strong>Enter setup key</strong>:</p>
+                    <div class="flex items-center gap-2">
+                        <code id="account-2fa-secret" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-amber-200 break-all select-all">----</code>
+                    </div>
+                    <p class="text-[11px] text-gray-300">2. Enter the 6-digit code shown on your phone:</p>
+                    <form id="account-2fa-enable-form" class="flex gap-2">
+                        <input id="account-2fa-enable-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" class="vault-input !py-2 text-xs font-mono text-center tracking-[0.3em] flex-1">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white btn-gradient shrink-0">Enable</button>
+                    </form>
+                </div>
+
+                <form id="account-2fa-disable-form" class="hidden flex gap-2">
+                    <input id="account-2fa-disable-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" class="vault-input !py-2 text-xs font-mono text-center tracking-[0.3em] flex-1">
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-200 shrink-0">Disable 2FA</button>
+                </form>
+            </div>
+
+            <!-- Data Export -->
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
+                <h3 class="font-heading font-bold text-white text-sm">Export Your Data</h3>
+                <p class="text-xs text-gray-400">Download a portable JSON copy of your profile and all your stored event memories &amp; media URLs.</p>
+                <button id="account-export-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-100 inline-flex items-center gap-2 transition">
+                    <i class="fa-solid fa-file-arrow-down"></i> Download My Data (JSON)
+                </button>
+            </div>
+
+            <!-- Danger Zone: Account Self-Deletion -->
+            <div class="p-4 rounded-2xl bg-red-500/10 border border-red-400/30 space-y-3">
+                <h3 class="font-heading font-bold text-red-200 text-sm">Delete My Account</h3>
+                <p class="text-xs text-red-200/80">Permanently deletes your account and all of your stored memories. This cannot be undone.</p>
+                <form id="account-delete-form" class="space-y-2.5">
+                    <input id="account-delete-password" type="password" required autocomplete="current-password" placeholder="Enter your current password to confirm" class="vault-input !py-2 text-xs">
+                    <button id="account-delete-btn" type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-red-600/80 hover:bg-red-600 text-white transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Permanently Delete My Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- BLOCKING TERMS & PRIVACY GATE (Shown only to logged-in users who haven't agreed yet) -->
+    <div id="terms-gate-modal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-start sm:items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="glass-panel modal-animate rounded-3xl w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-5 sm:p-7 shadow-2xl my-auto space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl btn-gradient flex items-center justify-center text-white text-xl mx-auto">
+                    <i class="fa-solid fa-file-signature"></i>
+                </div>
+                <h2 class="font-heading text-2xl font-bold text-white">Policy Agreement Required</h2>
+                <p class="text-xs sm:text-sm text-gray-400">Before using your account, please review and agree to our policies. Visitors browsing the home page without signing in do not need to agree.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-gray-300 space-y-2 leading-relaxed">
+                <p>&bull; Regular users are strictly isolated to their own private memory vaults.</p>
+                <p>&bull; Authorized site admins may manage accounts and moderate events for safety/compliance.</p>
+                <p>&bull; You can export your data (JSON) or permanently delete your account anytime.</p>
+                <p class="pt-1 flex flex-wrap gap-3">
+                    <a href="terms.html" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Read Terms of Service</a>
+                    <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Read Privacy Policy</a>
+                </p>
+            </div>
+
+            <form id="terms-gate-form" class="space-y-4">
+                <label for="terms-gate-checkbox" class="flex items-start gap-2.5 text-xs sm:text-sm text-gray-200 cursor-pointer select-none">
+                    <input id="terms-gate-checkbox" type="checkbox" required class="mt-0.5 w-4 h-4 rounded accent-indigo-500 shrink-0 cursor-pointer">
+                    <span>I agree to the Terms of Service and Privacy Policy.</span>
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button id="terms-gate-logout-btn" type="button" class="sm:flex-1 py-2.5 rounded-full text-sm font-semibold bg-white/5 border border-white/15 hover:bg-white/10 text-gray-200 transition">
+                        Decline &amp; Log Out
+                    </button>
+                    <button id="terms-gate-submit-btn" type="submit" class="sm:flex-1 py-2.5 rounded-full text-sm font-semibold text-white btn-gradient">
+                        Agree &amp; Continue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-safe-area fixed left-4 right-4 sm:left-auto sm:right-4 z-[60] flex flex-col gap-2 sm:max-w-sm"></div>
 
     <!-- Footer -->
-    <footer class="footer">
-        <div class="container footer-content">
-            <p>&copy; 2026 Event Storager &bull; All event memories and assets securely archived.</p>
+    <footer class="border-t border-white/10 py-5 text-center text-xs text-gray-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>&copy; 2026 Happy Moments &amp; Events &bull; Secured with bcrypt, HttpOnly JWT &amp; Zod.</span>
+            <div class="flex items-center gap-4">
+                <a href="privacy.html" class="hover:text-white hover:underline">Privacy Policy</a>
+                <a href="terms.html" class="hover:text-white hover:underline">Terms of Service</a>
+            </div>
         </div>
     </footer>
 
-    <!-- Script File -->
     <script src="config.js"></script>
     <script src="script.js"></script>
 </body>

@@ -16,6 +16,10 @@ backend/uploads/*
 uploads/*
 !uploads/.gitkeep
 
+# Local runtime error logs
+backend/logs/*
+logs/*
+
 # System & OS generated files
 .DS_Store
 Thumbs.db
