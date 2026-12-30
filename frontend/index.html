@@ -564,9 +564,17 @@
                     </h1>
                     <p class="text-sm text-gray-400 mt-1">All your cherished festivals, milestones, photos &amp; videos in chronological order.</p>
                 </div>
-                <div id="upload-provider-badge" class="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span id="upload-provider-label">Checking storage...</span>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <button id="vault-report-issue-btn" type="button" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:bg-red-500/15 hover:border-red-400/30 text-xs font-semibold text-gray-200 hover:text-red-200 transition inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-bug text-red-300"></i> Report Issue
+                    </button>
+                    <button id="vault-feedback-btn" type="button" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:bg-amber-500/15 hover:border-amber-400/30 text-xs font-semibold text-gray-200 hover:text-amber-200 transition inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-300"></i> Feedback
+                    </button>
+                    <div id="upload-provider-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span id="upload-provider-label">Checking storage...</span>
+                    </div>
                 </div>
             </div>
 
@@ -801,14 +809,20 @@
             </div>
 
             <!-- Admin Tabs -->
-            <div class="grid grid-cols-3 sm:inline-flex items-center gap-1.5 sm:gap-2 p-1 rounded-2xl bg-white/5 border border-white/10 w-full sm:w-fit">
-                <button id="admin-tab-users" type="button" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/25 text-amber-100 transition inline-flex items-center justify-center gap-1.5">
+            <div class="flex items-center gap-1.5 sm:gap-2 p-1 rounded-2xl bg-white/5 border border-white/10 w-full sm:w-fit overflow-x-auto no-scrollbar">
+                <button id="admin-tab-users" type="button" class="shrink-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/25 text-amber-100 transition inline-flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-users-gear"></i> <span>Users</span>
                 </button>
-                <button id="admin-tab-events" type="button" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
+                <button id="admin-tab-events" type="button" class="shrink-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-layer-group"></i> <span>Events</span>
                 </button>
-                <button id="admin-tab-logs" type="button" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
+                <button id="admin-tab-issues" type="button" class="shrink-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-bug"></i> <span>Reports</span>
+                </button>
+                <button id="admin-tab-feedback" type="button" class="shrink-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-star"></i> <span>Feedback</span>
+                </button>
+                <button id="admin-tab-logs" type="button" class="shrink-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white transition inline-flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-terminal"></i> <span>Logs</span>
                 </button>
             </div>
@@ -865,6 +879,39 @@
                 <div id="admin-events-empty" class="hidden glass-card rounded-2xl p-10 text-center text-sm text-gray-400">
                     No events match the selected admin filters.
                 </div>
+            </div>
+
+            <!-- Reported Issues Panel (Admin) -->
+            <div id="admin-issues-panel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-heading text-lg font-bold text-white">Reported Issues</h2>
+                        <p id="admin-issues-summary" class="text-xs text-gray-400">0 open &bull; 0 in progress &bull; 0 resolved</p>
+                    </div>
+                    <select id="admin-issues-status-filter" aria-label="Filter issues by status" class="vault-input sm:!w-44 !py-1.5 text-xs">
+                        <option value="all">All Statuses</option>
+                        <option value="open">Open</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                </div>
+                <div id="admin-issues-list" class="space-y-3"></div>
+            </div>
+
+            <!-- User Feedback Panel (Admin) -->
+            <div id="admin-feedback-panel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-heading text-lg font-bold text-white">User Feedback &amp; Ratings</h2>
+                        <p id="admin-feedback-summary" class="text-xs text-gray-400">No feedback submitted yet.</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-400/30 w-fit">
+                        <i class="fa-solid fa-star text-amber-300"></i>
+                        <span id="admin-feedback-avg" class="font-heading text-lg font-bold text-white">0.0</span>
+                        <span class="text-xs text-amber-200">/ 5</span>
+                    </div>
+                </div>
+                <div id="admin-feedback-list" class="space-y-3"></div>
             </div>
 
             <!-- System Logs Panel (Zero-cost self-hosted error monitoring) -->
@@ -1141,9 +1188,17 @@
             <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
                 <h3 class="font-heading font-bold text-white text-sm">Export Your Data</h3>
                 <p class="text-xs text-gray-400">Download a portable JSON copy of your profile and all your stored event memories &amp; media URLs.</p>
-                <button id="account-export-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-100 inline-flex items-center gap-2 transition">
-                    <i class="fa-solid fa-file-arrow-down"></i> Download My Data (JSON)
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button id="account-export-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-100 inline-flex items-center gap-2 transition">
+                        <i class="fa-solid fa-file-arrow-down"></i> Download My Data (JSON)
+                    </button>
+                    <button id="account-report-issue-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-400/30 text-gray-200 inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-bug text-red-300"></i> Report Issue
+                    </button>
+                    <button id="account-feedback-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/30 text-gray-200 inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-star text-amber-300"></i> Feedback
+                    </button>
+                </div>
             </div>
 
             <!-- Danger Zone: Account Self-Deletion -->
@@ -1157,6 +1212,94 @@
                     </button>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- REPORT ISSUE MODAL (2 text boxes: Issue Name + Describe Your Issue) -->
+    <div id="issue-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+        <div class="glass-panel modal-animate rounded-3xl w-full max-w-lg max-h-[calc(100dvh-1.25rem)] overflow-y-auto p-5 sm:p-6 shadow-2xl my-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 class="font-heading text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bug text-red-400"></i> Report an Issue
+                </h2>
+                <button id="close-issue-modal-btn" type="button" aria-label="Close report issue modal" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="issue-form" class="space-y-4">
+                <div>
+                    <label for="issue-name-input" class="block text-xs font-semibold text-gray-300 mb-1.5">Issue Name <span class="text-pink-400">*</span></label>
+                    <input id="issue-name-input" type="text" required minlength="2" maxlength="140" placeholder="e.g. Photo upload failed on mobile" class="vault-input">
+                </div>
+                <div>
+                    <label for="issue-desc-input" class="block text-xs font-semibold text-gray-300 mb-1.5">Describe Your Issue <span class="text-pink-400">*</span></label>
+                    <textarea id="issue-desc-input" rows="4" required minlength="5" maxlength="2000" placeholder="Tell us what happened, what page you were on, and steps to reproduce..." class="vault-input resize-y"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2.5">
+                    <button id="cancel-issue-modal-btn" type="button" class="px-4 py-2.5 rounded-full text-sm font-semibold text-gray-200 bg-white/5 border border-white/10 hover:bg-white/10 transition">Cancel</button>
+                    <button id="submit-issue-btn" type="submit" class="px-5 py-2.5 rounded-full text-sm font-semibold text-white btn-gradient inline-flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Issue
+                    </button>
+                </div>
+            </form>
+
+            <!-- User's own previous reports -->
+            <div id="my-issues-wrap" class="hidden pt-4 border-t border-white/10 space-y-2.5">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Your Recent Reports</h3>
+                <div id="my-issues-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK MODAL (Suggested automatically after every 3rd event posted) -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+        <div class="glass-panel modal-animate rounded-3xl w-full max-w-lg max-h-[calc(100dvh-1.25rem)] overflow-y-auto p-5 sm:p-6 shadow-2xl my-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 class="font-heading text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-star text-amber-300"></i> Share Your Feedback
+                </h2>
+                <button id="close-feedback-modal-btn" type="button" aria-label="Close feedback modal" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="feedback-milestone-banner" class="hidden p-3.5 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-xs sm:text-sm text-indigo-100 flex items-center gap-2.5">
+                <i class="fa-solid fa-gift text-amber-300 shrink-0"></i>
+                <span id="feedback-milestone-text">You just posted 3 memories! Help us make Happy Moments even better.</span>
+            </div>
+
+            <form id="feedback-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-2">Rate This App <span class="text-pink-400">*</span></label>
+                    <div id="feedback-stars" class="flex items-center gap-2" role="radiogroup" aria-label="App rating from 1 to 5 stars">
+                        <button type="button" data-star="1" aria-label="Rate 1 star" class="star-btn w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-xl text-gray-500 hover:text-amber-300 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="2" aria-label="Rate 2 stars" class="star-btn w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-xl text-gray-500 hover:text-amber-300 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="3" aria-label="Rate 3 stars" class="star-btn w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-xl text-gray-500 hover:text-amber-300 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="4" aria-label="Rate 4 stars" class="star-btn w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-xl text-gray-500 hover:text-amber-300 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="5" aria-label="Rate 5 stars" class="star-btn w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-xl text-gray-500 hover:text-amber-300 transition"><i class="fa-solid fa-star"></i></button>
+                        <span id="feedback-rating-label" class="text-xs text-gray-400 ml-1">Tap to rate</span>
+                    </div>
+                </div>
+                <div>
+                    <label for="feedback-suggestions" class="block text-xs font-semibold text-gray-300 mb-1.5">Any Suggestions?</label>
+                    <textarea id="feedback-suggestions" rows="2" maxlength="1000" placeholder="Share any ideas or thoughts about your experience..." class="vault-input resize-y"></textarea>
+                </div>
+                <div>
+                    <label for="feedback-improvements" class="block text-xs font-semibold text-gray-300 mb-1.5">Any Improvements Needed?</label>
+                    <textarea id="feedback-improvements" rows="2" maxlength="1000" placeholder="What could work faster, look cleaner, or be easier?" class="vault-input resize-y"></textarea>
+                </div>
+                <div>
+                    <label for="feedback-features" class="block text-xs font-semibold text-gray-300 mb-1.5">What Features Would You Like?</label>
+                    <textarea id="feedback-features" rows="2" maxlength="1000" placeholder="e.g. Shared family albums, PDF exports, reminders..." class="vault-input resize-y"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-1">
+                    <button id="cancel-feedback-modal-btn" type="button" class="px-4 py-2.5 rounded-full text-sm font-semibold text-gray-200 bg-white/5 border border-white/10 hover:bg-white/10 transition">Maybe Later</button>
+                    <button id="submit-feedback-btn" type="submit" class="px-5 py-2.5 rounded-full text-sm font-semibold text-white btn-gradient inline-flex items-center gap-2">
+                        <i class="fa-solid fa-heart"></i> Submit Feedback
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 

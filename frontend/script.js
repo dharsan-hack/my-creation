@@ -53,7 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
         totpChallengeToken: null,
         adminTab: 'users',
         adminUsers: [],
-        adminEvents: []
+        adminEvents: [],
+        selectedFeedbackRating: 0
     };
 
     // --- DOM References ---
@@ -102,10 +103,37 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminCategoriesList = el('admin-categories-list');
     const adminTabUsers = el('admin-tab-users');
     const adminTabEvents = el('admin-tab-events');
+    const adminTabIssues = el('admin-tab-issues');
+    const adminTabFeedback = el('admin-tab-feedback');
     const adminTabLogs = el('admin-tab-logs');
     const adminUsersPanel = el('admin-users-panel');
     const adminEventsPanel = el('admin-events-panel');
+    const adminIssuesPanel = el('admin-issues-panel');
+    const adminFeedbackPanel = el('admin-feedback-panel');
     const adminLogsPanel = el('admin-logs-panel');
+    const adminIssuesStatusFilter = el('admin-issues-status-filter');
+    const adminIssuesSummary = el('admin-issues-summary');
+    const adminIssuesList = el('admin-issues-list');
+    const adminFeedbackSummary = el('admin-feedback-summary');
+    const adminFeedbackAvg = el('admin-feedback-avg');
+    const adminFeedbackList = el('admin-feedback-list');
+
+    // Report Issue & Feedback elements
+    const issueModal = el('issue-modal');
+    const issueForm = el('issue-form');
+    const issueNameInput = el('issue-name-input');
+    const issueDescInput = el('issue-desc-input');
+    const myIssuesWrap = el('my-issues-wrap');
+    const myIssuesList = el('my-issues-list');
+    const feedbackModal = el('feedback-modal');
+    const feedbackForm = el('feedback-form');
+    const feedbackMilestoneBanner = el('feedback-milestone-banner');
+    const feedbackMilestoneText = el('feedback-milestone-text');
+    const feedbackStars = el('feedback-stars');
+    const feedbackRatingLabel = el('feedback-rating-label');
+    const feedbackSuggestions = el('feedback-suggestions');
+    const feedbackImprovements = el('feedback-improvements');
+    const feedbackFeatures = el('feedback-features');
     const adminLogsLevelFilter = el('admin-logs-level-filter');
     const adminLogsList = el('admin-logs-list');
     const adminUserSearch = el('admin-user-search');
@@ -445,8 +473,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function switchAdminTab(tab) {
         state.adminTab = tab;
-        const panels = { users: adminUsersPanel, events: adminEventsPanel, logs: adminLogsPanel };
-        const tabs = { users: adminTabUsers, events: adminTabEvents, logs: adminTabLogs };
+        const panels = {
+            users: adminUsersPanel,
+            events: adminEventsPanel,
+            issues: adminIssuesPanel,
+            feedback: adminFeedbackPanel,
+            logs: adminLogsPanel
+        };
+        const tabs = {
+            users: adminTabUsers,
+            events: adminTabEvents,
+            issues: adminTabIssues,
+            feedback: adminTabFeedback,
+            logs: adminTabLogs
+        };
         Object.entries(panels).forEach(([k, node]) => node.classList.toggle('hidden', k !== tab));
         Object.entries(tabs).forEach(([k, btn]) => {
             btn.classList.toggle('bg-amber-500/25', k === tab);
@@ -454,8 +494,204 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.classList.toggle('text-gray-400', k !== tab);
         });
         if (tab === 'events') loadAdminEvents();
+        else if (tab === 'issues') loadAdminIssues();
+        else if (tab === 'feedback') loadAdminFeedback();
         else if (tab === 'logs') loadAdminLogs();
         else loadAdminUsers();
+    }
+
+    async function loadAdminIssues() {
+        try {
+            const status = adminIssuesStatusFilter.value || 'all';
+            const data = await apiFetch(`/api/admin/issues?status=${encodeURIComponent(status)}`);
+            const counts = data.counts || { open: 0, inProgress: 0, resolved: 0 };
+            adminIssuesSummary.textContent = `${counts.open || 0} open • ${counts.inProgress || 0} in progress • ${counts.resolved || 0} resolved`;
+            const items = data.data || [];
+            if (items.length === 0) {
+                adminIssuesList.innerHTML = '<div class="p-6 text-center text-sm text-gray-500">No reported issues found.</div>';
+                return;
+            }
+            adminIssuesList.innerHTML = items.map((item) => {
+                const badgeCls = item.status === 'resolved'
+                    ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30'
+                    : item.status === 'in-progress'
+                        ? 'bg-amber-500/15 text-amber-200 border-amber-400/30'
+                        : 'bg-red-500/15 text-red-200 border-red-400/30';
+                return `
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2.5 min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="font-heading font-bold text-white text-sm break-words">${escapeHtml(item.issueName)}</h3>
+                                <div class="text-[11px] text-gray-400 mt-0.5 truncate">${escapeHtml(item.userName || 'User')} (${escapeHtml(item.userEmail || '')}) &bull; ${formatDate(item.createdAt)}</div>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold uppercase w-fit shrink-0 ${badgeCls}">${escapeHtml(item.status)}</span>
+                        </div>
+                        <p class="text-xs text-gray-200 whitespace-pre-line break-words leading-relaxed">${escapeHtml(item.description)}</p>
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/10">
+                            <select data-issue-status="${escapeHtml(item.id)}" aria-label="Change issue status" class="vault-input !w-auto !py-1.5 !px-2.5 text-xs">
+                                <option value="open" ${item.status === 'open' ? 'selected' : ''}>Open</option>
+                                <option value="in-progress" ${item.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="resolved" ${item.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                            </select>
+                            <button type="button" data-delete-issue="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 hover:bg-red-500/30 border border-red-400/25 text-red-200 transition">
+                                <i class="fa-solid fa-trash mr-1"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            adminIssuesList.querySelectorAll('[data-issue-status]').forEach((sel) => {
+                sel.addEventListener('change', async () => {
+                    try {
+                        const res = await apiFetch(`/api/admin/issues/${sel.dataset.issueStatus}/status`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ status: sel.value })
+                        });
+                        showToast(res.message || 'Status updated.', 'success');
+                        loadAdminIssues();
+                    } catch (err) {
+                        showToast(err.message || 'Could not update issue status.', 'error');
+                    }
+                });
+            });
+
+            adminIssuesList.querySelectorAll('[data-delete-issue]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    if (!window.confirm('Delete this reported issue?')) return;
+                    try {
+                        const res = await apiFetch(`/api/admin/issues/${btn.dataset.deleteIssue}`, { method: 'DELETE' });
+                        showToast(res.message || 'Report deleted.', 'success');
+                        loadAdminIssues();
+                    } catch (err) {
+                        showToast(err.message || 'Could not delete report.', 'error');
+                    }
+                });
+            });
+        } catch (err) {
+            showToast(err.message || 'Could not load reported issues.', 'error');
+        }
+    }
+
+    async function loadAdminFeedback() {
+        try {
+            const data = await apiFetch('/api/admin/feedback');
+            const items = data.data || [];
+            adminFeedbackAvg.textContent = Number(data.avgRating || 0).toFixed(1);
+            adminFeedbackSummary.textContent = items.length === 0
+                ? 'No feedback submitted yet.'
+                : `${items.length} response${items.length === 1 ? '' : 's'} received`;
+            if (items.length === 0) {
+                adminFeedbackList.innerHTML = '<div class="p-6 text-center text-sm text-gray-500">No feedback submitted yet.</div>';
+                return;
+            }
+            adminFeedbackList.innerHTML = items.map((f) => {
+                const stars = '★'.repeat(f.rating) + '☆'.repeat(Math.max(0, 5 - f.rating));
+                return `
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2.5 min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-white text-sm truncate">${escapeHtml(f.userName || 'User')} <span class="text-xs text-gray-400 font-normal">(${escapeHtml(f.userEmail || '')})</span></div>
+                                <div class="text-[11px] text-gray-400">${formatDate(f.createdAt)} &bull; After ${f.eventCountAtSubmit || 0} event(s)</div>
+                            </div>
+                            <span class="text-amber-300 text-base tracking-wider" title="${f.rating}/5">${stars}</span>
+                        </div>
+                        ${f.suggestions ? `<div class="text-xs text-gray-200"><strong class="text-indigo-300">Suggestions:</strong> ${escapeHtml(f.suggestions)}</div>` : ''}
+                        ${f.improvements ? `<div class="text-xs text-gray-200"><strong class="text-pink-300">Improvements:</strong> ${escapeHtml(f.improvements)}</div>` : ''}
+                        ${f.requestedFeatures ? `<div class="text-xs text-gray-200"><strong class="text-emerald-300">Requested Features:</strong> ${escapeHtml(f.requestedFeatures)}</div>` : ''}
+                        <div class="flex justify-end pt-1">
+                            <button type="button" data-delete-feedback="${escapeHtml(f.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 hover:bg-red-500/30 border border-red-400/25 text-red-200 transition">
+                                <i class="fa-solid fa-trash mr-1"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            adminFeedbackList.querySelectorAll('[data-delete-feedback]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    if (!window.confirm('Delete this feedback entry?')) return;
+                    try {
+                        const res = await apiFetch(`/api/admin/feedback/${btn.dataset.deleteFeedback}`, { method: 'DELETE' });
+                        showToast(res.message || 'Feedback deleted.', 'success');
+                        loadAdminFeedback();
+                    } catch (err) {
+                        showToast(err.message || 'Could not delete feedback.', 'error');
+                    }
+                });
+            });
+        } catch (err) {
+            showToast(err.message || 'Could not load feedback.', 'error');
+        }
+    }
+
+    // --- User Report Issue & Feedback Modals ---
+    async function loadMyIssues() {
+        try {
+            const data = await apiFetch('/api/issues/my');
+            const items = data.data || [];
+            if (items.length === 0) {
+                myIssuesWrap.classList.add('hidden');
+                myIssuesList.innerHTML = '';
+                return;
+            }
+            myIssuesWrap.classList.remove('hidden');
+            myIssuesList.innerHTML = items.map((item) => {
+                const badgeCls = item.status === 'resolved'
+                    ? 'text-emerald-300 bg-emerald-500/15'
+                    : item.status === 'in-progress'
+                        ? 'text-amber-200 bg-amber-500/15'
+                        : 'text-red-200 bg-red-500/15';
+                return `
+                    <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-gray-200 font-semibold truncate">${escapeHtml(item.issueName)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${badgeCls}">${escapeHtml(item.status)}</span>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            myIssuesWrap.classList.add('hidden');
+        }
+    }
+
+    function openIssueModal() {
+        issueForm.reset();
+        issueModal.classList.remove('hidden');
+        loadMyIssues();
+        setTimeout(() => issueNameInput.focus(), 50);
+    }
+
+    function closeIssueModal() {
+        issueModal.classList.add('hidden');
+    }
+
+    const RATING_LABELS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Awesome!'];
+    function paintStars(rating) {
+        state.selectedFeedbackRating = rating;
+        feedbackStars.querySelectorAll('.star-btn').forEach((btn) => {
+            const starVal = Number(btn.dataset.star);
+            btn.classList.toggle('text-amber-300', starVal <= rating);
+            btn.classList.toggle('bg-amber-500/20', starVal <= rating);
+            btn.classList.toggle('border-amber-400/40', starVal <= rating);
+            btn.classList.toggle('text-gray-500', starVal > rating);
+        });
+        feedbackRatingLabel.textContent = rating > 0 ? `${rating}/5 — ${RATING_LABELS[rating]}` : 'Tap to rate';
+    }
+
+    function openFeedbackModal(milestoneCount = 0) {
+        feedbackForm.reset();
+        paintStars(0);
+        if (milestoneCount > 0) {
+            feedbackMilestoneText.textContent = `You just posted ${milestoneCount} memories! Share a quick rating and help us improve Happy Moments.`;
+            feedbackMilestoneBanner.classList.remove('hidden');
+        } else {
+            feedbackMilestoneBanner.classList.add('hidden');
+        }
+        feedbackModal.classList.remove('hidden');
+    }
+
+    function closeFeedbackModal() {
+        feedbackModal.classList.add('hidden');
     }
 
     async function loadAdminLogs() {
@@ -1316,13 +1552,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 media: [...state.existingMedia, ...newMedia]
             };
 
+            let promptFeedbackCount = 0;
             if (editId) {
                 const endpoint = state.editingIsAdmin ? `/api/admin/events/${editId}` : `/api/events/${editId}`;
                 await apiFetch(endpoint, { method: 'PUT', body: JSON.stringify(payload) });
                 showToast('Memory updated!', 'success');
             } else {
-                await apiFetch('/api/events', { method: 'POST', body: JSON.stringify(payload) });
+                const created = await apiFetch('/api/events', { method: 'POST', body: JSON.stringify(payload) });
                 showToast('Memory saved to your private vault!', 'success');
+                if (created.promptFeedback && !state.adminMode) {
+                    promptFeedbackCount = Number(created.eventsCreatedCount || 3);
+                }
             }
 
             closeEventModal();
@@ -1331,6 +1571,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 await Promise.all([loadAdminEvents(), loadAdminUsers(), loadAdminOverview()]);
             } else {
                 await fetchEvents();
+                // Automatically suggest Feedback after every 3rd event posted!
+                if (promptFeedbackCount > 0) {
+                    setTimeout(() => openFeedbackModal(promptFeedbackCount), 450);
+                }
             }
         } catch (err) {
             showToast(err.message || 'Could not save memory.', 'error');
@@ -1796,9 +2040,86 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         adminTabUsers.addEventListener('click', () => switchAdminTab('users'));
         adminTabEvents.addEventListener('click', () => switchAdminTab('events'));
+        adminTabIssues.addEventListener('click', () => switchAdminTab('issues'));
+        adminTabFeedback.addEventListener('click', () => switchAdminTab('feedback'));
         adminTabLogs.addEventListener('click', () => switchAdminTab('logs'));
+        adminIssuesStatusFilter.addEventListener('change', loadAdminIssues);
         adminLogsLevelFilter.addEventListener('change', loadAdminLogs);
         el('admin-logs-refresh-btn').addEventListener('click', loadAdminLogs);
+
+        // Report Issue Modal & Triggers
+        el('vault-report-issue-btn').addEventListener('click', openIssueModal);
+        el('account-report-issue-btn').addEventListener('click', () => {
+            closeAccountModal();
+            openIssueModal();
+        });
+        el('close-issue-modal-btn').addEventListener('click', closeIssueModal);
+        el('cancel-issue-modal-btn').addEventListener('click', closeIssueModal);
+        issueModal.addEventListener('click', (e) => {
+            if (e.target === issueModal) closeIssueModal();
+        });
+        issueForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = el('submit-issue-btn');
+            btn.disabled = true;
+            try {
+                const res = await apiFetch('/api/issues', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        issueName: issueNameInput.value.trim(),
+                        description: issueDescInput.value.trim()
+                    })
+                });
+                issueForm.reset();
+                showToast(res.message || 'Issue reported!', 'success');
+                await loadMyIssues();
+            } catch (err) {
+                showToast(err.message || 'Could not submit issue.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Feedback Modal & Triggers
+        el('vault-feedback-btn').addEventListener('click', () => openFeedbackModal(0));
+        el('account-feedback-btn').addEventListener('click', () => {
+            closeAccountModal();
+            openFeedbackModal(0);
+        });
+        el('close-feedback-modal-btn').addEventListener('click', closeFeedbackModal);
+        el('cancel-feedback-modal-btn').addEventListener('click', closeFeedbackModal);
+        feedbackModal.addEventListener('click', (e) => {
+            if (e.target === feedbackModal) closeFeedbackModal();
+        });
+        feedbackStars.querySelectorAll('.star-btn').forEach((btn) => {
+            btn.addEventListener('click', () => paintStars(Number(btn.dataset.star)));
+        });
+        feedbackForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (state.selectedFeedbackRating < 1 || state.selectedFeedbackRating > 5) {
+                showToast('Please select a star rating (1 to 5).', 'error');
+                return;
+            }
+            const btn = el('submit-feedback-btn');
+            btn.disabled = true;
+            try {
+                const res = await apiFetch('/api/feedback', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        rating: state.selectedFeedbackRating,
+                        suggestions: feedbackSuggestions.value.trim(),
+                        improvements: feedbackImprovements.value.trim(),
+                        requestedFeatures: feedbackFeatures.value.trim()
+                    })
+                });
+                showToast(res.message || 'Thank you for your feedback!', 'success');
+                closeFeedbackModal();
+            } catch (err) {
+                showToast(err.message || 'Could not submit feedback.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
 
         // Account, Email Verification, Data Export & Self-Deletion
         el('open-account-btn').addEventListener('click', openAccountModal);
@@ -1979,7 +2300,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('keydown', (e) => {
             if (!termsGateModal.classList.contains('hidden')) return; // Cannot bypass terms gate with Esc
             if (e.key === 'Escape') {
-                if (!accountModal.classList.contains('hidden')) closeAccountModal();
+                if (!feedbackModal.classList.contains('hidden')) closeFeedbackModal();
+                else if (!issueModal.classList.contains('hidden')) closeIssueModal();
+                else if (!accountModal.classList.contains('hidden')) closeAccountModal();
                 else if (!eventModal.classList.contains('hidden')) closeEventModal();
                 else if (!lightboxModal.classList.contains('hidden')) closeLightbox();
             } else if (!lightboxModal.classList.contains('hidden')) {

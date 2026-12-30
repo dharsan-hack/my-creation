@@ -12,6 +12,8 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const User = require('./models/User');
 const Event = require('./models/Event');
+const IssueReport = require('./models/IssueReport');
+const Feedback = require('./models/Feedback');
 const { COOKIE_NAME, createAuthMiddleware, requireTermsAccepted, requireAdmin, getCookieOptions } = require('./middleware/auth');
 const {
     registerSchema,
@@ -28,6 +30,9 @@ const {
     r2PresignSchema,
     adminUpdateRoleSchema,
     adminUpdateStatusSchema,
+    issueReportSchema,
+    adminUpdateIssueStatusSchema,
+    feedbackSchema,
     formatZodError,
     escapeRegex
 } = require('./utils/validation');
@@ -40,7 +45,12 @@ const {
     createR2PresignedUpload,
     deleteCloudinaryAsset
 } = require('./utils/media');
-const { sendPasswordResetEmail, sendVerificationEmail } = require('./utils/email');
+const {
+    sendPasswordResetEmail,
+    sendVerificationEmail,
+    sendIssueReportEmail,
+    sendFeedbackEmail
+} = require('./utils/email');
 const { generateTotpSecret, verifyTotpToken, buildOtpAuthUrl } = require('./utils/totp');
 const logger = require('./utils/logger');
 
@@ -85,7 +95,7 @@ const CURRENT_TERMS_VERSION = '2026-12-28';
 async function loadUserById(userId) {
     if (isMongoConnected) {
         if (!mongoose.Types.ObjectId.isValid(userId)) return null;
-        return User.findById(userId).select('name email role isActive emailVerified totpEnabled acceptedTermsAt acceptedTermsVersion avatar createdAt');
+        return User.findById(userId).select('name email role isActive emailVerified totpEnabled acceptedTermsAt acceptedTermsVersion eventsCreatedCount avatar createdAt');
     }
     return inMemoryUsers.find((u) => u.id === userId) || null;
 }
@@ -202,6 +212,8 @@ let isMongoConnected = false;
 let mongoConnectPromise = null;
 const inMemoryUsers = [];
 const inMemoryEvents = [];
+const inMemoryIssues = [];
+const inMemoryFeedback = [];
 
 const MONGO_URI = (process.env.MONGO_URI || '').trim();
 
@@ -316,6 +328,7 @@ function serializeUser(user) {
         totpEnabled: Boolean(user.totpEnabled),
         acceptedTermsAt: user.acceptedTermsAt || null,
         acceptedTermsVersion: user.acceptedTermsVersion || '',
+        eventsCreatedCount: Number(user.eventsCreatedCount || 0),
         avatar: user.avatar || '',
         createdAt: user.createdAt
     };
@@ -375,6 +388,7 @@ async function ensureSeededAdmin() {
             totpTempSecret: null,
             acceptedTermsAt: new Date(),
             acceptedTermsVersion: CURRENT_TERMS_VERSION,
+            eventsCreatedCount: 0,
             avatar: '',
             createdAt: new Date()
         });
@@ -1422,10 +1436,21 @@ app.post('/api/events', authMiddleware, requireTermsAccepted, async (req, res) =
         };
 
         if (isMongoConnected) {
-            const created = await Event.create(payload);
+            const [created, updatedUser] = await Promise.all([
+                Event.create(payload),
+                User.findByIdAndUpdate(
+                    req.user.id,
+                    { $inc: { eventsCreatedCount: 1 } },
+                    { new: true }
+                ).select('eventsCreatedCount')
+            ]);
+            const eventsCreatedCount = updatedUser ? Number(updatedUser.eventsCreatedCount || 1) : 1;
+            const promptFeedback = eventsCreatedCount > 0 && eventsCreatedCount % 3 === 0;
             return res.status(201).json({
                 success: true,
                 message: 'Event saved to your private vault!',
+                eventsCreatedCount,
+                promptFeedback,
                 data: serializeEvent(created)
             });
         }
@@ -1434,13 +1459,22 @@ app.post('/api/events', authMiddleware, requireTermsAccepted, async (req, res) =
         const now = new Date();
         const memEvent = { id, _id: id, ...payload, createdAt: now, updatedAt: now };
         inMemoryEvents.unshift(memEvent);
+        const memUser = inMemoryUsers.find((u) => u.id === req.user.id);
+        let eventsCreatedCount = 1;
+        if (memUser) {
+            memUser.eventsCreatedCount = Number(memUser.eventsCreatedCount || 0) + 1;
+            eventsCreatedCount = memUser.eventsCreatedCount;
+        }
+        const promptFeedback = eventsCreatedCount > 0 && eventsCreatedCount % 3 === 0;
         return res.status(201).json({
             success: true,
             message: 'Event saved to your private vault (in-memory dev mode)!',
+            eventsCreatedCount,
+            promptFeedback,
             data: serializeEvent(memEvent)
         });
     } catch (err) {
-        console.error('Create event error:', err.message);
+        logger.error('Create event error', { error: err.message });
         return res.status(500).json({ success: false, message: 'Failed to create event.' });
     }
 });
@@ -2017,6 +2051,301 @@ app.get('/api/admin/logs', authMiddleware, requireTermsAccepted, requireAdmin, (
         errorCount24h: logger.getErrorCountSince(),
         logs: logger.getRecentLogs(limit, level)
     });
+});
+
+// --- 13. Issue Reports & User Feedback Routes ---
+function serializeIssue(item, ownerInfo = null) {
+    const obj = typeof item.toObject === 'function' ? item.toObject() : item;
+    const pop = obj.userId && typeof obj.userId === 'object' && obj.userId._id ? obj.userId : null;
+    const owner = ownerInfo || (pop ? { name: pop.name, email: pop.email } : null);
+    return {
+        id: String(obj._id || obj.id),
+        userId: String(pop ? pop._id : obj.userId),
+        issueName: obj.issueName,
+        description: obj.description,
+        status: obj.status || 'open',
+        createdAt: obj.createdAt,
+        updatedAt: obj.updatedAt || obj.createdAt,
+        ...(owner ? { userName: owner.name || 'Unknown', userEmail: owner.email || '' } : {})
+    };
+}
+
+function serializeFeedback(item, ownerInfo = null) {
+    const obj = typeof item.toObject === 'function' ? item.toObject() : item;
+    const pop = obj.userId && typeof obj.userId === 'object' && obj.userId._id ? obj.userId : null;
+    const owner = ownerInfo || (pop ? { name: pop.name, email: pop.email } : null);
+    return {
+        id: String(obj._id || obj.id),
+        userId: String(pop ? pop._id : obj.userId),
+        rating: Number(obj.rating || 0),
+        suggestions: obj.suggestions || '',
+        improvements: obj.improvements || '',
+        requestedFeatures: obj.requestedFeatures || '',
+        eventCountAtSubmit: Number(obj.eventCountAtSubmit || 0),
+        createdAt: obj.createdAt,
+        ...(owner ? { userName: owner.name || 'Unknown', userEmail: owner.email || '' } : {})
+    };
+}
+
+app.post('/api/issues', authMiddleware, requireTermsAccepted, async (req, res) => {
+    try {
+        const parsed = issueReportSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ success: false, message: formatZodError(parsed.error) });
+        }
+        const adminRecipient = configuredAdminEmails.join(',');
+        let saved;
+        if (isMongoConnected) {
+            const created = await IssueReport.create({
+                userId: req.user.id,
+                issueName: parsed.data.issueName,
+                description: parsed.data.description,
+                status: 'open'
+            });
+            saved = serializeIssue(created);
+        } else {
+            const id = `iss_${crypto.randomBytes(8).toString('hex')}`;
+            const now = new Date();
+            const memIssue = {
+                id,
+                _id: id,
+                userId: req.user.id,
+                issueName: parsed.data.issueName,
+                description: parsed.data.description,
+                status: 'open',
+                createdAt: now,
+                updatedAt: now
+            };
+            inMemoryIssues.unshift(memIssue);
+            saved = serializeIssue(memIssue);
+        }
+
+        logger.info('Issue reported', { userId: req.user.id, issueId: saved.id });
+        if (adminRecipient) {
+            sendIssueReportEmail({
+                to: adminRecipient,
+                reporterName: req.user.name,
+                reporterEmail: req.user.email,
+                reporterId: req.user.id,
+                issueId: saved.id,
+                issueName: saved.issueName,
+                description: saved.description,
+                createdAt: saved.createdAt
+            }).catch((e) => logger.warn('Issue email notification failed', { issueId: saved.id, error: e.message }));
+        }
+        return res.status(201).json({
+            success: true,
+            message: 'Issue reported! Our admin team will review it soon.',
+            data: saved
+        });
+    } catch (err) {
+        logger.error('Create issue report error', { userId: req.user.id, error: err.message });
+        return res.status(500).json({ success: false, message: 'Could not submit issue report.' });
+    }
+});
+
+app.get('/api/issues/my', authMiddleware, requireTermsAccepted, async (req, res) => {
+    try {
+        if (isMongoConnected) {
+            const items = await IssueReport.find({ userId: req.user.id }).sort({ createdAt: -1 });
+            return res.json({ success: true, count: items.length, data: items.map((i) => serializeIssue(i)) });
+        }
+        const items = inMemoryIssues.filter((i) => i.userId === req.user.id);
+        return res.json({ success: true, count: items.length, data: items.map((i) => serializeIssue(i)) });
+    } catch (err) {
+        logger.error('List my issues error', { userId: req.user.id, error: err.message });
+        return res.status(500).json({ success: false, message: 'Could not load your reported issues.' });
+    }
+});
+
+app.post('/api/feedback', authMiddleware, requireTermsAccepted, async (req, res) => {
+    try {
+        const parsed = feedbackSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ success: false, message: formatZodError(parsed.error) });
+        }
+        const adminRecipient = configuredAdminEmails.join(',');
+        let saved;
+        if (isMongoConnected) {
+            const user = await User.findById(req.user.id).select('eventsCreatedCount');
+            const created = await Feedback.create({
+                userId: req.user.id,
+                ...parsed.data,
+                eventCountAtSubmit: user ? Number(user.eventsCreatedCount || 0) : 0
+            });
+            saved = serializeFeedback(created);
+        } else {
+            const user = inMemoryUsers.find((u) => u.id === req.user.id);
+            const id = `fb_${crypto.randomBytes(8).toString('hex')}`;
+            const memFb = {
+                id,
+                _id: id,
+                userId: req.user.id,
+                ...parsed.data,
+                eventCountAtSubmit: user ? Number(user.eventsCreatedCount || 0) : 0,
+                createdAt: new Date()
+            };
+            inMemoryFeedback.unshift(memFb);
+            saved = serializeFeedback(memFb);
+        }
+
+        logger.info('Feedback submitted', { userId: req.user.id, rating: parsed.data.rating });
+        if (adminRecipient) {
+            sendFeedbackEmail({
+                to: adminRecipient,
+                userName: req.user.name,
+                userEmail: req.user.email,
+                userId: req.user.id,
+                rating: saved.rating,
+                suggestions: saved.suggestions,
+                improvements: saved.improvements,
+                requestedFeatures: saved.requestedFeatures,
+                eventCountAtSubmit: saved.eventCountAtSubmit,
+                createdAt: saved.createdAt
+            }).catch((e) => logger.warn('Feedback email notification failed', { feedbackId: saved.id, error: e.message }));
+        }
+        return res.status(201).json({
+            success: true,
+            message: 'Thank you for your valuable feedback!',
+            data: saved
+        });
+    } catch (err) {
+        logger.error('Create feedback error', { userId: req.user.id, error: err.message });
+        return res.status(500).json({ success: false, message: 'Could not submit feedback.' });
+    }
+});
+
+// Admin Issue Reports Management
+app.get('/api/admin/issues', authMiddleware, requireTermsAccepted, requireAdmin, async (req, res) => {
+    try {
+        const statusFilter = req.query.status && req.query.status !== 'all' ? String(req.query.status) : null;
+        if (isMongoConnected) {
+            const filter = statusFilter ? { status: statusFilter } : {};
+            const [items, allItems] = await Promise.all([
+                IssueReport.find(filter).populate('userId', 'name email').sort({ createdAt: -1 }),
+                IssueReport.find().select('status')
+            ]);
+            const counts = {
+                open: allItems.filter((i) => i.status === 'open').length,
+                inProgress: allItems.filter((i) => i.status === 'in-progress').length,
+                resolved: allItems.filter((i) => i.status === 'resolved').length
+            };
+            return res.json({ success: true, count: items.length, counts, data: items.map((i) => serializeIssue(i)) });
+        }
+        const userMap = new Map(inMemoryUsers.map((u) => [u.id, { name: u.name, email: u.email }]));
+        const items = statusFilter ? inMemoryIssues.filter((i) => i.status === statusFilter) : inMemoryIssues;
+        const counts = {
+            open: inMemoryIssues.filter((i) => i.status === 'open').length,
+            inProgress: inMemoryIssues.filter((i) => i.status === 'in-progress').length,
+            resolved: inMemoryIssues.filter((i) => i.status === 'resolved').length
+        };
+        return res.json({
+            success: true,
+            count: items.length,
+            counts,
+            data: items.map((i) => serializeIssue(i, userMap.get(i.userId) || { name: 'Deleted User', email: '' }))
+        });
+    } catch (err) {
+        logger.error('Admin list issues error', { error: err.message });
+        return res.status(500).json({ success: false, message: 'Failed to load issue reports.' });
+    }
+});
+
+app.patch('/api/admin/issues/:id/status', authMiddleware, requireTermsAccepted, requireAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const parsed = adminUpdateIssueStatusSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ success: false, message: formatZodError(parsed.error) });
+        }
+        if (isMongoConnected) {
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                return res.status(404).json({ success: false, message: 'Issue report not found.' });
+            }
+            const updated = await IssueReport.findByIdAndUpdate(
+                id,
+                { status: parsed.data.status },
+                { new: true }
+            ).populate('userId', 'name email');
+            if (!updated) return res.status(404).json({ success: false, message: 'Issue report not found.' });
+            return res.json({ success: true, message: `Marked issue as ${updated.status}.`, data: serializeIssue(updated) });
+        }
+        const issue = inMemoryIssues.find((i) => i.id === id);
+        if (!issue) return res.status(404).json({ success: false, message: 'Issue report not found.' });
+        issue.status = parsed.data.status;
+        issue.updatedAt = new Date();
+        return res.json({ success: true, message: `Marked issue as ${issue.status}.`, data: serializeIssue(issue) });
+    } catch (err) {
+        logger.error('Admin update issue status error', { error: err.message });
+        return res.status(500).json({ success: false, message: 'Failed to update issue status.' });
+    }
+});
+
+app.delete('/api/admin/issues/:id', authMiddleware, requireTermsAccepted, requireAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (isMongoConnected) {
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                return res.status(404).json({ success: false, message: 'Issue report not found.' });
+            }
+            const deleted = await IssueReport.findByIdAndDelete(id);
+            if (!deleted) return res.status(404).json({ success: false, message: 'Issue report not found.' });
+            return res.json({ success: true, message: 'Issue report deleted.' });
+        }
+        const idx = inMemoryIssues.findIndex((i) => i.id === id);
+        if (idx === -1) return res.status(404).json({ success: false, message: 'Issue report not found.' });
+        inMemoryIssues.splice(idx, 1);
+        return res.json({ success: true, message: 'Issue report deleted.' });
+    } catch (err) {
+        logger.error('Admin delete issue error', { error: err.message });
+        return res.status(500).json({ success: false, message: 'Failed to delete issue report.' });
+    }
+});
+
+// Admin Feedback Viewer
+app.get('/api/admin/feedback', authMiddleware, requireTermsAccepted, requireAdmin, async (req, res) => {
+    try {
+        let items;
+        if (isMongoConnected) {
+            const docs = await Feedback.find().populate('userId', 'name email').sort({ createdAt: -1 });
+            items = docs.map((d) => serializeFeedback(d));
+        } else {
+            const userMap = new Map(inMemoryUsers.map((u) => [u.id, { name: u.name, email: u.email }]));
+            items = inMemoryFeedback.map((d) => serializeFeedback(d, userMap.get(d.userId) || { name: 'Deleted User', email: '' }));
+        }
+        const ratingCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        let sum = 0;
+        for (const f of items) {
+            sum += f.rating;
+            if (ratingCounts[f.rating] !== undefined) ratingCounts[f.rating] += 1;
+        }
+        const avgRating = items.length > 0 ? Math.round((sum / items.length) * 10) / 10 : 0;
+        return res.json({ success: true, count: items.length, avgRating, ratingCounts, data: items });
+    } catch (err) {
+        logger.error('Admin list feedback error', { error: err.message });
+        return res.status(500).json({ success: false, message: 'Failed to load feedback.' });
+    }
+});
+
+app.delete('/api/admin/feedback/:id', authMiddleware, requireTermsAccepted, requireAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (isMongoConnected) {
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                return res.status(404).json({ success: false, message: 'Feedback not found.' });
+            }
+            const deleted = await Feedback.findByIdAndDelete(id);
+            if (!deleted) return res.status(404).json({ success: false, message: 'Feedback not found.' });
+            return res.json({ success: true, message: 'Feedback entry deleted.' });
+        }
+        const idx = inMemoryFeedback.findIndex((f) => f.id === id);
+        if (idx === -1) return res.status(404).json({ success: false, message: 'Feedback not found.' });
+        inMemoryFeedback.splice(idx, 1);
+        return res.json({ success: true, message: 'Feedback entry deleted.' });
+    } catch (err) {
+        logger.error('Admin delete feedback error', { error: err.message });
+        return res.status(500).json({ success: false, message: 'Failed to delete feedback.' });
+    }
 });
 
 // Explicit 404 for unknown API routes (Express 5 compatible)

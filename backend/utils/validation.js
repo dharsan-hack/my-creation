@@ -166,6 +166,34 @@ const adminUpdateStatusSchema = z.object({
     isActive: z.boolean()
 });
 
+const issueReportSchema = z.object({
+    issueName: z
+        .string()
+        .trim()
+        .min(2, 'Issue name must be at least 2 characters long.')
+        .max(140, 'Issue name cannot exceed 140 characters.'),
+    description: z
+        .string()
+        .trim()
+        .min(5, 'Please describe your issue (at least 5 characters).')
+        .max(2000, 'Issue description cannot exceed 2000 characters.')
+});
+
+const adminUpdateIssueStatusSchema = z.object({
+    status: z.enum(['open', 'in-progress', 'resolved'])
+});
+
+const feedbackSchema = z.object({
+    rating: z
+        .number({ invalid_type_error: 'Please select a star rating from 1 to 5.' })
+        .int('Rating must be a whole number.')
+        .min(1, 'Rating must be between 1 and 5.')
+        .max(5, 'Rating must be between 1 and 5.'),
+    suggestions: z.string().trim().max(1000, 'Suggestions cannot exceed 1000 characters.').optional().default(''),
+    improvements: z.string().trim().max(1000, 'Improvements cannot exceed 1000 characters.').optional().default(''),
+    requestedFeatures: z.string().trim().max(1000, 'Feature requests cannot exceed 1000 characters.').optional().default('')
+});
+
 function formatZodError(err) {
     if (!err || !err.issues || err.issues.length === 0) {
         return 'Invalid request payload.';
@@ -192,6 +220,9 @@ module.exports = {
     r2PresignSchema,
     adminUpdateRoleSchema,
     adminUpdateStatusSchema,
+    issueReportSchema,
+    adminUpdateIssueStatusSchema,
+    feedbackSchema,
     formatZodError,
     escapeRegex
 };

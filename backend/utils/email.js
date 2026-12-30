@@ -91,4 +91,103 @@ async function sendVerificationEmail({ to, name, verifyUrl, otpCode }) {
     return { sent: true };
 }
 
-module.exports = { sendPasswordResetEmail, sendVerificationEmail };
+async function sendIssueReportEmail({ to, reporterName, reporterEmail, reporterId, issueId, issueName, description, createdAt }) {
+    const { transporter, from, reason } = await getTransporter();
+    if (!transporter || !to) return { sent: false, reason: reason || 'missing_admin_email' };
+
+    const when = new Date(createdAt || Date.now()).toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: process.env.APP_TIMEZONE || 'Asia/Kolkata'
+    });
+
+    await transporter.sendMail({
+        from,
+        to,
+        replyTo: reporterEmail || undefined,
+        subject: `[Issue Report] ${issueName} — Happy Moments`,
+        text: [
+            `New Issue Reported on Happy Moments & Events`,
+            ``,
+            `Issue ID: ${issueId}`,
+            `Reported At: ${when} (${new Date(createdAt || Date.now()).toISOString()})`,
+            `Raised By: ${reporterName} <${reporterEmail}> (ID: ${reporterId})`,
+            `Issue Name: ${issueName}`,
+            ``,
+            `Description:`,
+            `${description}`
+        ].join('\n'),
+        html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111827; max-width: 600px;">
+                <h2 style="color: #dc2626; margin-bottom: 4px;">New Issue Report</h2>
+                <p style="font-size: 13px; color: #6b7280; margin-top: 0;">Happy Moments &amp; Events</p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; background: #f9fafb; border-radius: 8px; overflow: hidden; margin: 14px 0;">
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151; width: 130px;">Raised By</td><td style="padding: 8px 12px;">${escapeHtml(reporterName)} (${escapeHtml(reporterEmail)})</td></tr>
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151;">User ID</td><td style="padding: 8px 12px; font-family: monospace;">${escapeHtml(reporterId)}</td></tr>
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151;">When</td><td style="padding: 8px 12px;">${escapeHtml(when)}</td></tr>
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151;">Issue ID</td><td style="padding: 8px 12px; font-family: monospace;">${escapeHtml(issueId)}</td></tr>
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151;">Issue Name</td><td style="padding: 8px 12px; font-weight: bold; color: #111827;">${escapeHtml(issueName)}</td></tr>
+                </table>
+                <div style="padding: 12px 14px; background: #fef2f2; border-left: 4px solid #dc2626; border-radius: 6px; font-size: 14px; white-space: pre-wrap;">${escapeHtml(description)}</div>
+                <p style="font-size: 12px; color: #6b7280; margin-top: 14px;">Tip: Click <strong>Reply</strong> to email ${escapeHtml(reporterName)} directly.</p>
+            </div>
+        `
+    });
+    return { sent: true };
+}
+
+async function sendFeedbackEmail({ to, userName, userEmail, userId, rating, suggestions, improvements, requestedFeatures, eventCountAtSubmit, createdAt }) {
+    const { transporter, from, reason } = await getTransporter();
+    if (!transporter || !to) return { sent: false, reason: reason || 'missing_admin_email' };
+
+    const when = new Date(createdAt || Date.now()).toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: process.env.APP_TIMEZONE || 'Asia/Kolkata'
+    });
+    const starText = '★'.repeat(rating) + '☆'.repeat(Math.max(0, 5 - rating));
+
+    await transporter.sendMail({
+        from,
+        to,
+        replyTo: userEmail || undefined,
+        subject: `[Feedback ${rating}/5 ★] from ${userName} — Happy Moments`,
+        text: [
+            `New User Feedback on Happy Moments & Events`,
+            ``,
+            `From: ${userName} <${userEmail}> (ID: ${userId})`,
+            `When: ${when}`,
+            `Events Posted: ${eventCountAtSubmit}`,
+            `Rating: ${starText} (${rating}/5)`,
+            `Suggestions: ${suggestions || '-'}`,
+            `Improvements: ${improvements || '-'}`,
+            `Requested Features: ${requestedFeatures || '-'}`
+        ].join('\n'),
+        html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111827; max-width: 600px;">
+                <h2 style="color: #4f46e5; margin-bottom: 4px;">New User Feedback</h2>
+                <p style="font-size: 13px; color: #6b7280; margin-top: 0;">Happy Moments &amp; Events</p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; background: #f9fafb; border-radius: 8px; overflow: hidden; margin: 14px 0;">
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151; width: 140px;">Submitted By</td><td style="padding: 8px 12px;">${escapeHtml(userName)} (${escapeHtml(userEmail)})</td></tr>
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151;">When</td><td style="padding: 8px 12px;">${escapeHtml(when)}</td></tr>
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151;">Rating</td><td style="padding: 8px 12px; font-size: 16px; color: #d97706;">${starText} <strong>(${rating}/5)</strong></td></tr>
+                    <tr><td style="padding: 8px 12px; font-weight: bold; color: #374151;">Events Posted</td><td style="padding: 8px 12px;">${Number(eventCountAtSubmit || 0)}</td></tr>
+                </table>
+                <div style="font-size: 13px; space-y: 8px;">
+                    <p><strong>Suggestions:</strong><br/>${escapeHtml(suggestions || '—')}</p>
+                    <p><strong>Improvements Needed:</strong><br/>${escapeHtml(improvements || '—')}</p>
+                    <p><strong>Requested Features:</strong><br/>${escapeHtml(requestedFeatures || '—')}</p>
+                </div>
+                <p style="font-size: 12px; color: #6b7280; margin-top: 14px;">Tip: Click <strong>Reply</strong> to respond to ${escapeHtml(userName)} directly.</p>
+            </div>
+        `
+    });
+    return { sent: true };
+}
+
+module.exports = {
+    sendPasswordResetEmail,
+    sendVerificationEmail,
+    sendIssueReportEmail,
+    sendFeedbackEmail
+};

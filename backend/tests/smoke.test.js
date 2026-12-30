@@ -293,6 +293,98 @@ describe('Happy Moments & Events API Smoke Tests', () => {
         assert.equal((await req('/api/events', { cookie: userBCookie })).status, 200);
     });
 
+    it('User reports an issue and admin updates its status & deletes it', async () => {
+        const bad = await req('/api/issues', {
+            method: 'POST',
+            cookie: userBCookie,
+            body: { issueName: 'X', description: 'Too short' }
+        });
+        assert.equal(bad.status, 400);
+
+        const created = await req('/api/issues', {
+            method: 'POST',
+            cookie: userBCookie,
+            body: { issueName: 'Mobile upload lag', description: 'Video preview took too long on my phone.' }
+        });
+        assert.equal(created.status, 201);
+        const issueId = created.json.data.id;
+
+        const mine = await req('/api/issues/my', { cookie: userBCookie });
+        assert.equal(mine.status, 200);
+        assert.equal(mine.json.count, 1);
+
+        // Non-admin cannot view all admin reports
+        assert.equal((await req('/api/admin/issues', { cookie: userBCookie })).status, 403);
+
+        const adminList = await req('/api/admin/issues', { cookie: adminCookie });
+        assert.equal(adminList.status, 200);
+        assert.equal(adminList.json.counts.open, 1);
+
+        const resolved = await req(`/api/admin/issues/${issueId}/status`, {
+            method: 'PATCH',
+            cookie: adminCookie,
+            body: { status: 'resolved' }
+        });
+        assert.equal(resolved.status, 200);
+        assert.equal(resolved.json.data.status, 'resolved');
+
+        assert.equal((await req(`/api/admin/issues/${issueId}`, { method: 'DELETE', cookie: adminCookie })).status, 200);
+    });
+
+    it('Suggests feedback on every 3rd event posted and stores ratings for admin', async () => {
+        // User B posts 3 events: promptFeedback must be false, false, true!
+        const r1 = await req('/api/events', {
+            method: 'POST',
+            cookie: userBCookie,
+            body: { title: 'Event 1', category: 'Personal', eventDate: '2026-01-01' }
+        });
+        assert.equal(r1.status, 201);
+        assert.equal(r1.json.promptFeedback, false);
+
+        const r2 = await req('/api/events', {
+            method: 'POST',
+            cookie: userBCookie,
+            body: { title: 'Event 2', category: 'Personal', eventDate: '2026-01-02' }
+        });
+        assert.equal(r2.status, 201);
+        assert.equal(r2.json.promptFeedback, false);
+
+        const r3 = await req('/api/events', {
+            method: 'POST',
+            cookie: userBCookie,
+            body: { title: 'Event 3', category: 'Festival', eventDate: '2026-01-03' }
+        });
+        assert.equal(r3.status, 201);
+        assert.equal(r3.json.eventsCreatedCount, 3);
+        assert.equal(r3.json.promptFeedback, true, 'Must suggest feedback on 3rd event posted');
+
+        // Invalid rating blocked
+        assert.equal((await req('/api/feedback', { method: 'POST', cookie: userBCookie, body: { rating: 6 } })).status, 400);
+
+        const fb = await req('/api/feedback', {
+            method: 'POST',
+            cookie: userBCookie,
+            body: {
+                rating: 5,
+                suggestions: 'Love the timeline!',
+                improvements: 'Add dark/light toggle',
+                requestedFeatures: 'Shared family albums'
+            }
+        });
+        assert.equal(fb.status, 201);
+        const fbId = fb.json.data.id;
+
+        assert.equal((await req('/api/admin/feedback', { cookie: userBCookie })).status, 403);
+
+        const adminFb = await req('/api/admin/feedback', { cookie: adminCookie });
+        assert.equal(adminFb.status, 200);
+        assert.equal(adminFb.json.count, 1);
+        assert.equal(adminFb.json.avgRating, 5);
+        assert.equal(adminFb.json.data[0].requestedFeatures, 'Shared family albums');
+
+        assert.equal((await req(`/api/admin/feedback/${fbId}`, { method: 'DELETE', cookie: adminCookie })).status, 200);
+    });
+
     it('User A can export own data JSON and self-delete account', async () => {
         const exported = await req('/api/auth/export', { cookie: userACookie });
         assert.equal(exported.status, 200);

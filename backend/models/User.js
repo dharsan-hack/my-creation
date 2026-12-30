@@ -50,6 +50,11 @@ const UserSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
+    eventsCreatedCount: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
     verificationTokenHash: {
         type: String,
         default: null,
